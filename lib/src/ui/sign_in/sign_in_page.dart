@@ -1,10 +1,12 @@
 import 'package:app_l10n/app_l10n.dart';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:custom_go_router/custom_go_router.dart';
+import 'package:go_router/go_router.dart' hide ShellRoute;
 import 'package:job_radar_cloud/job_radar_cloud.dart';
 
 import '../app/extensions/context_extensions.dart';
+import '../shell/shell_routes.dart';
 import 'sign_in_controller.dart';
 import 'sign_in_store.dart';
 
@@ -67,7 +69,31 @@ class _SignInPageState extends State<SignInPage> {
       return;
     }
 
-    context.pop(true);
+    _leave();
+  }
+
+  void _leave() {
+    if (controller.store.state.mode == SignInModeEnum.upgradeGuest) {
+      context.pop(true);
+      return;
+    }
+
+    context.goToRoute(ShellRoute());
+  }
+
+  Future<void> onContinueAsGuest() async {
+    final result = await controller.continueAsGuest();
+
+    if (!mounted) {
+      return;
+    }
+
+    if (result.isFailure) {
+      _showFailure(result.failure);
+      return;
+    }
+
+    _leave();
   }
 
   Future<void> onForgotPassword() async {
@@ -130,6 +156,7 @@ class _SignInPageState extends State<SignInPage> {
         builder: (context, state, child) {
           final isBusy = state is SignInStoreSubmittingState;
           final isSignIn = state.mode == SignInModeEnum.signIn;
+          final isUpgrade = state.mode == SignInModeEnum.upgradeGuest;
 
           return Center(
             child: ConstrainedBox(
@@ -148,7 +175,11 @@ class _SignInPageState extends State<SignInPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      context.l10n.sign_in_to_see_the_shared_radar,
+                      isUpgrade
+                          ? context
+                                .l10n
+                                .create_an_account_to_keep_your_saved_jobs
+                          : context.l10n.sign_in_to_see_the_shared_radar,
                       style: context.textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 24),
@@ -190,19 +221,28 @@ class _SignInPageState extends State<SignInPage> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: isBusy ? null : controller.toggleMode,
-                      child: Text(
-                        isSignIn
-                            ? context.l10n.i_dont_have_an_account
-                            : context.l10n.i_already_have_an_account,
+                    if (!isUpgrade)
+                      TextButton(
+                        onPressed: isBusy ? null : controller.toggleMode,
+                        child: Text(
+                          isSignIn
+                              ? context.l10n.i_dont_have_an_account
+                              : context.l10n.i_already_have_an_account,
+                        ),
                       ),
-                    ),
                     if (isSignIn)
                       TextButton(
                         onPressed: isBusy ? null : onForgotPassword,
                         child: Text(context.l10n.forgot_password),
                       ),
+                    if (!isUpgrade) ...[
+                      const Divider(height: 32),
+                      OutlinedButton.icon(
+                        onPressed: isBusy ? null : onContinueAsGuest,
+                        icon: const Icon(Icons.person_outline),
+                        label: Text(context.l10n.continue_without_an_account),
+                      ),
+                    ],
                   ],
                 ),
               ),

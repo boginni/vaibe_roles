@@ -8,16 +8,13 @@ import '../../domain/dto/params/add_custom_job_params_entity.dart';
 import '../../domain/repositories/job_tracking_repository.dart';
 import '../datasources/auth_session_datasource.dart';
 import '../datasources/cloud_tracking_datasource.dart';
-import '../datasources/job_tracking_datasource.dart';
 
 class JobTrackingRepositoryImpl implements JobTrackingRepository {
-  final JobTrackingDatasource local;
   final CloudTrackingDatasource cloud;
   final AuthSessionDatasource auth;
   final DateTime Function() clock;
 
   const JobTrackingRepositoryImpl(
-    this.local,
     this.cloud,
     this.auth, {
     this.clock = DateTime.now,
@@ -27,12 +24,6 @@ class JobTrackingRepositoryImpl implements JobTrackingRepository {
   Future<Result<Map<String, TrackedJobEntity>>> getTrackedJobs() async {
     try {
       final uid = await _uid();
-
-      if (uid == null) {
-        return Result.success(await local.getAll());
-      }
-
-      await _moveLocalToCloud(uid);
 
       return Result.success({
         for (final record in await cloud.getAll(uid))
@@ -115,14 +106,8 @@ class JobTrackingRepositoryImpl implements JobTrackingRepository {
   ) async {
     try {
       final uid = await _uid();
-      final TrackedJobEntity? existing;
-
-      if (uid == null) {
-        existing = (await local.getAll())[job.id];
-      } else {
-        final record = await cloud.get(uid, job.id);
-        existing = record == null ? null : _fromRecord(record);
-      }
+      final record = await cloud.get(uid, job.id);
+      final existing = record == null ? null : _fromRecord(record);
 
       final updated = change(
         existing ?? TrackedJobEntity(job: job),
@@ -135,17 +120,7 @@ class JobTrackingRepositoryImpl implements JobTrackingRepository {
     }
   }
 
-  Future<void> _store(String? uid, TrackedJobEntity tracked) async {
-    if (uid == null) {
-      if (tracked.isEmpty) {
-        await local.remove(tracked.job.id);
-      } else {
-        await local.put(tracked);
-      }
-
-      return;
-    }
-
+  Future<void> _store(String uid, TrackedJobEntity tracked) async {
     if (tracked.isEmpty) {
       await cloud.remove(uid, tracked.job.id);
     } else {
@@ -153,38 +128,14 @@ class JobTrackingRepositoryImpl implements JobTrackingRepository {
     }
   }
 
-  Future<void> _moveLocalToCloud(String uid) async {
-    final pending = await local.getAll();
+  Future<String> _uid() async {
+    final session = await auth.current();
 
-    if (pending.isEmpty) {
-      return;
+    if (session == null) {
+      throw SignedOutFailure(StackTrace.current);
     }
 
-    for (final tracked in pending.values) {
-      final existing = await cloud.get(uid, tracked.job.id);
-
-      await cloud.put(
-        uid,
-        TrackedJobRecord(
-          job: tracked.job,
-          seenAt: _earliest(existing?.seenAt, tracked.seenAt),
-          savedAt: _earliest(existing?.savedAt, tracked.savedAt),
-          appliedAt: _earliest(existing?.appliedAt, tracked.appliedAt),
-        ),
-      );
-    }
-
-    await local.clear();
-  }
-
-  Future<String?> _uid() async => (await auth.current())?.uid;
-
-  DateTime? _earliest(DateTime? a, DateTime? b) {
-    if (a == null || b == null) {
-      return a ?? b;
-    }
-
-    return a.isBefore(b) ? a : b;
+    return session.uid;
   }
 
   TrackedJobEntity _fromRecord(TrackedJobRecord record) {

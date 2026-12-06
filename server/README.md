@@ -65,17 +65,25 @@ scheduled runs at busy times, and disables schedules on public repos after 60
 days without commits. Firestore's free tier (50k reads, 20k writes a day) is far
 above what this uses.
 
-## Run a tick from the terminal
+## Run a tick locally
+
+Settings live in `secrects/collector.env` (git-ignored, next to the key;
+template: `server/collector.example.env`):
+
+```
+FIREBASE_PROJECT_ID=flutter-jobs-5a624
+GOOGLE_APPLICATION_CREDENTIALS=service-account.json   # relative to secrects/
+```
+
+Then, from a terminal or the Android Studio run configuration *collect.dart*:
 
 ```bash
-mkdir -p ~/.config/job_radar
-cat > ~/.config/job_radar/env <<'ENV'
-FIREBASE_PROJECT_ID=your-project-id
-GOOGLE_APPLICATION_CREDENTIALS=/path/outside/the/repo/service-account.json
-ENV
 server/run.sh          # a tick: searches only if a check is due
 server/run.sh --now    # request a check, then tick
 ```
+
+Real environment variables override the file (that's how GitHub Actions
+passes its secrets).
 
 Against the local emulator instead (no key needed):
 

@@ -172,5 +172,10 @@
                 "type": "String"
             }
         }
-    }
+    },
+    "cancel": "Cancel",
+    "continue_without_an_account": "Continue without an account",
+    "guest": "Guest",
+    "create_an_account_to_keep_your_saved_jobs": "Create an account to keep your saved jobs and use them on your other devices",
+    "sign_out_of_guest_warning": "You're using a guest account. After signing out, the jobs you saved and applied to can't be recovered. Create an account first to keep them."
 }

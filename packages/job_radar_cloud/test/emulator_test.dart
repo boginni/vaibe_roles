@@ -88,6 +88,62 @@ void main() {
   );
 
   test(
+    'given a guest '
+    'when they save a job and then create an account '
+    'then keep the same uid and their data, and can sign in with the email',
+    () async {
+      final guest = await auth.signInAnonymously();
+      expect(guest.isAnonymous, isTrue);
+
+      final record = TrackedJobRecord(
+        job: const JobEntity(
+          id: 'remotive:9',
+          source: JobSourceEnum.remotive,
+          title: 'Flutter Developer',
+          company: 'Acme',
+          location: '',
+          url: 'https://example.com/9',
+          publishedAt: null,
+          description: '',
+        ),
+        savedAt: DateTime.utc(2026, 12, 6),
+      );
+      await firestoreAs(guest.idToken).set(
+        CloudPaths.trackedJob(guest.uid, record.job.id),
+        record.toFields(),
+      );
+      expect(await firestoreAs(guest.idToken).list(CloudPaths.jobs), isEmpty);
+
+      final linked = await auth.linkEmailPassword(
+        guest,
+        'guest@example.com',
+        'secret123',
+      );
+      final signedIn = await auth.signIn('guest@example.com', 'secret123');
+
+      expect(linked.uid, guest.uid);
+      expect(linked.isAnonymous, isFalse);
+      expect(signedIn.uid, guest.uid);
+      expect(
+        await firestoreAs(signedIn.idToken).list(CloudPaths.tracked(guest.uid)),
+        hasLength(1),
+      );
+
+      final other = await auth.signInAnonymously();
+      await expectLater(
+        auth.linkEmailPassword(other, 'guest@example.com', 'secret123'),
+        throwsA(
+          isA<FirebaseAuthFailure>().having(
+            (e) => e.isEmailInUse,
+            'in use',
+            isTrue,
+          ),
+        ),
+      );
+    },
+  );
+
+  test(
     'given jobs written by the collector '
     'when a signed-in user and a stranger read them '
     'then only the user can, and nobody can write jobs',

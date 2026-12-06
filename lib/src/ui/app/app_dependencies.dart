@@ -15,7 +15,6 @@ import '../../external/datasources/auth_session_datasource.dart';
 import '../../external/datasources/cloud_jobs_datasource.dart';
 import '../../external/datasources/cloud_tracking_datasource.dart';
 import '../../external/datasources/device_runtime_datasource.dart';
-import '../../external/datasources/job_tracking_datasource.dart';
 import '../../external/datasources/search_strategies_datasource.dart';
 import '../../external/repositories/auth_repository_impl.dart';
 import '../../external/repositories/device_runtime_repository_impl.dart';
@@ -33,9 +32,6 @@ class AppDependencies {
   }
 
   static void _init(GetIt i) {
-    final dio = createJobRadarDio();
-
-    i.registerSingleton(dio);
     i.registerSingleton(AppStore());
 
     // --
@@ -49,13 +45,11 @@ class AppDependencies {
     // --
 
     final auth = AuthSessionDatasource(
-      Environment.isCloudConfigured
-          ? FirebaseAuthClient(
-              Dio(),
-              apiKey: Environment.firebaseApiKey,
-              emulatorHost: Environment.authEmulatorHost,
-            )
-          : null,
+      FirebaseAuthClient(
+        Dio(),
+        apiKey: Environment.firebaseApiKey,
+        emulatorHost: Environment.authEmulatorHost,
+      ),
       SharedPreferencesAsync(),
     );
 
@@ -81,23 +75,15 @@ class AppDependencies {
     );
 
     i.registerFactory<JobsRepository>(
-      () => JobsRepositoryImpl(
-        JobSearchService(
-          createDefaultJobSources(dio, githubToken: Environment.githubToken),
-        ),
-        i.get(),
-        i.get(),
-      ),
+      () => JobsRepositoryImpl(const JobSearchService([]), i.get()),
     );
 
     // --
 
-    i.registerFactory(() => JobTrackingDatasource(SharedPreferencesAsync()));
-
     i.registerFactory(() => CloudTrackingDatasource(i.get()));
 
     i.registerFactory<JobTrackingRepository>(
-      () => JobTrackingRepositoryImpl(i.get(), i.get(), i.get()),
+      () => JobTrackingRepositoryImpl(i.get(), i.get()),
     );
 
     // --

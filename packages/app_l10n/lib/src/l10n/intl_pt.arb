@@ -85,5 +85,10 @@
     "could_not_reach_the_server": "Não foi possível acessar o servidor. Verifique sua conexão",
     "password_reset_email_sent_to_x": "E-mail de redefinição de senha enviado para {x}",
     "check_requested_runs_within_the_hour": "Verificação solicitada: ela roda em até uma hora",
-    "radar_check_requested": "Verificação solicitada"
+    "radar_check_requested": "Verificação solicitada",
+    "cancel": "Cancelar",
+    "continue_without_an_account": "Continuar sem conta",
+    "guest": "Convidado",
+    "create_an_account_to_keep_your_saved_jobs": "Crie uma conta para manter suas vagas salvas e usá-las em outros dispositivos",
+    "sign_out_of_guest_warning": "Você está usando uma conta de convidado. Depois de sair, as vagas que você salvou e às quais se candidatou não poderão ser recuperadas. Crie uma conta antes para mantê-las."
 }

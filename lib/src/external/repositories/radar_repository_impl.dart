@@ -20,15 +20,9 @@ class RadarRepositoryImpl implements RadarRepository {
   }) : clock = clock ?? (() => DateTime.now().toUtc());
 
   @override
-  Future<Result<RadarStatus?>> getStatus() async {
+  Future<Result<RadarStatus>> getStatus() async {
     try {
-      final session = await auth.current();
-
-      if (session == null) {
-        return const Result.success(null);
-      }
-
-      return Result.success(await _status(session));
+      return Result.success(await _status(await _session()));
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }

@@ -13,13 +13,15 @@ class AuthSession {
   final String refreshToken;
   final DateTime expiresAt;
 
+  bool get isAnonymous => email.isEmpty;
+
   bool isExpiredAt(DateTime now) =>
       !now.isBefore(expiresAt.subtract(const Duration(minutes: 5)));
 
   factory AuthSession.fromJson(Map<String, dynamic> json) {
     return AuthSession(
       uid: '${json['uid']}',
-      email: '${json['email']}',
+      email: json['email'] is String ? json['email'] as String : '',
       idToken: '${json['idToken']}',
       refreshToken: '${json['refreshToken']}',
       expiresAt:

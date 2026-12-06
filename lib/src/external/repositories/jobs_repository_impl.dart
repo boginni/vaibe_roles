@@ -3,33 +3,23 @@ import 'package:job_radar_cloud/job_radar_cloud.dart';
 import 'package:job_radar_core/job_radar_core.dart';
 
 import '../../domain/repositories/jobs_repository.dart';
-import '../datasources/auth_session_datasource.dart';
 import '../datasources/cloud_jobs_datasource.dart';
 
 class JobsRepositoryImpl implements JobsRepository {
   final JobSearchService service;
-  final AuthSessionDatasource auth;
   final CloudJobsDatasource cloud;
 
-  const JobsRepositoryImpl(this.service, this.auth, this.cloud);
+  const JobsRepositoryImpl(this.service, this.cloud);
 
   @override
   Future<Result<JobSearchResultEntity>> searchJobs(
     SearchJobsParamsEntity params,
   ) async {
     try {
-      if (await auth.current() == null) {
-        return Result.success(await service.search(params));
-      }
-
       final (radarJobs, state) = await (
         cloud.getActiveJobs(),
         cloud.getRadarState(),
       ).wait;
-
-      if (state.lastRun == null) {
-        return Result.success(await service.search(params));
-      }
 
       return Result.success(_fromRadar(radarJobs, state));
     } catch (e, s) {

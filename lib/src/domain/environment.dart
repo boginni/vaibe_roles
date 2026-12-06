@@ -3,8 +3,6 @@ final class Environment {
 
   static const bool isProduction = bool.fromEnvironment('IS_PRODUCTION');
 
-  static const String githubToken = String.fromEnvironment('GITHUB_TOKEN');
-
   static const String faviconProxy = String.fromEnvironment(
     'FAVICON_PROXY',
     defaultValue: 'https://www.google.com/s2/favicons',
@@ -25,9 +23,6 @@ final class Environment {
   static const String authEmulatorHost = String.fromEnvironment(
     'AUTH_EMULATOR_HOST',
   );
-
-  static bool get isCloudConfigured =>
-      firebaseProjectId.isNotEmpty && firebaseApiKey.isNotEmpty;
 
   static String get ciCommitBranch => '';
 

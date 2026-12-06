@@ -80,16 +80,52 @@ class _JobsPageState extends State<JobsPage> {
     }
   }
 
-  Future<void> onSignIn() async {
-    final signedIn = await context.pushRoute<bool>(SignInRoute());
+  Future<void> onCreateAccount() async {
+    final upgraded = await context.pushRoute<bool>(
+      SignInRoute(upgradeGuest: true),
+    );
 
-    if (signedIn ?? false) {
+    if (upgraded ?? false) {
       await controller.load();
     }
   }
 
-  Future<void> onSignOut() async {
-    await _handle(controller.signOut(), context.l10n.unknown_error);
+  Future<void> onSignOut({required bool isGuest}) async {
+    if (isGuest) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: Text(context.l10n.sign_out_of_guest_warning),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(context.l10n.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(context.l10n.sign_out),
+            ),
+          ],
+        ),
+      );
+
+      if (!(confirmed ?? false) || !mounted) {
+        return;
+      }
+    }
+
+    final result = await controller.signOut();
+
+    if (!mounted) {
+      return;
+    }
+
+    if (result.isFailure) {
+      _showMessage(context.l10n.unknown_error);
+      result.failure.throwError();
+    }
+
+    context.goToRoute(SignInRoute());
   }
 
   Future<void> onPause() async {
@@ -154,20 +190,24 @@ class _JobsPageState extends State<JobsPage> {
             valueListenable: controller.radarStatusController.store,
             builder: (context, radarState, child) {
               return switch (radarState) {
-                RadarStatusStoreSignedOutState() => IconButton(
-                  tooltip: context.l10n.sign_in,
-                  icon: const Icon(Icons.login),
-                  onPressed: onSignIn,
-                ),
                 RadarStatusStoreSuccessState(:final user) => PopupMenuButton(
                   icon: const Icon(Icons.account_circle_outlined),
                   itemBuilder: (context) => [
                     PopupMenuItem<void>(
                       enabled: false,
-                      child: Text(context.l10n.signed_in_as_x(user.email)),
+                      child: Text(
+                        context.l10n.signed_in_as_x(
+                          user.isGuest ? context.l10n.guest : user.email,
+                        ),
+                      ),
                     ),
+                    if (user.isGuest)
+                      PopupMenuItem<void>(
+                        onTap: onCreateAccount,
+                        child: Text(context.l10n.create_account),
+                      ),
                     PopupMenuItem<void>(
-                      onTap: onSignOut,
+                      onTap: () => onSignOut(isGuest: user.isGuest),
                       child: Text(context.l10n.sign_out),
                     ),
                   ],
@@ -213,7 +253,6 @@ class _JobsPageState extends State<JobsPage> {
               builder: (context, radarState, child) {
                 return RadarStatusComponent(
                   state: radarState,
-                  onSignIn: onSignIn,
                   onPause: onPause,
                   onResume: onResume,
                   onCheckNow: onCheckNow,

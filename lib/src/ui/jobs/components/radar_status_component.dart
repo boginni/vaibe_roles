@@ -9,14 +9,12 @@ class RadarStatusComponent extends StatelessWidget {
   const RadarStatusComponent({
     super.key,
     required this.state,
-    required this.onSignIn,
     required this.onPause,
     required this.onResume,
     required this.onCheckNow,
   });
 
   final RadarStatusStoreState state;
-  final VoidCallback onSignIn;
   final VoidCallback onPause;
   final VoidCallback onResume;
   final VoidCallback onCheckNow;
@@ -25,17 +23,7 @@ class RadarStatusComponent extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (state) {
       RadarStatusStoreInitialState() ||
-      RadarStatusStoreHiddenState() ||
       RadarStatusStoreFailureState() => const SizedBox.shrink(),
-      RadarStatusStoreSignedOutState() => _bar(
-        context,
-        icon: Icons.cloud_off_outlined,
-        text: context.l10n.sign_in_to_see_the_shared_radar,
-        muted: true,
-        actions: [
-          TextButton(onPressed: onSignIn, child: Text(context.l10n.sign_in)),
-        ],
-      ),
       RadarStatusStoreSuccessState(:final status) => _bar(
         context,
         icon: status.isPaused ? Icons.pause_circle_outline : Icons.radar,
@@ -82,12 +70,9 @@ class RadarStatusComponent extends StatelessWidget {
     BuildContext context, {
     required IconData icon,
     required String text,
-    bool muted = false,
     List<Widget> actions = const [],
   }) {
-    final color = muted
-        ? context.colorScheme.onSurfaceVariant
-        : context.colorScheme.primary;
+    final color = context.colorScheme.primary;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),

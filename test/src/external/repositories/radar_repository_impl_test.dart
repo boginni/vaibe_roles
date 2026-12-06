@@ -53,11 +53,11 @@ void main() {
   test(
     'given a signed-out user '
     'when the status is asked '
-    'then returns none',
+    'then fails as signed out',
     () async {
       auth.session = null;
 
-      expect((await repository.getStatus()).success, isNull);
+      expect((await repository.getStatus()).failure, isA<SignedOutFailure>());
     },
   );
 

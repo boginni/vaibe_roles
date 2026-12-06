@@ -4,16 +4,16 @@ Rules for changing code in this repository. Architecture overview and setup: `RE
 
 ## Project
 
-**vaibe_roles** is a personal Flutter **job radar**: it helps its owner (a Flutter developer) find Flutter/Dart openings everywhere, not only where a single board's recommendations point. It ships on Android, iOS, Linux desktop and web as **Flutter Jobs** (`dev.bfranca.flutter-jobs`; Android `dev.bfranca.flutter_jobs`, since Android IDs can't contain hyphens). On web only the signed-in, Firestore-backed feed works: most job APIs block direct browser calls (CORS).
+**vaibe_roles** is a personal Flutter **job radar**: it helps its owner (a Flutter developer) find Flutter/Dart openings everywhere, not only where a single board's recommendations point. It ships on Android, iOS, Linux desktop and web as **Flutter Jobs** (`dev.bfranca.flutter-jobs`; Android `dev.bfranca.flutter_jobs`, since Android IDs can't contain hyphens). The app requires Firebase and a signed-in user (email/password or guest): it only reads the collector's findings and never queries job sources itself; a router redirect sends signed-out users to `/sign-in`.
 
 Built from the in-house app template: layered architecture (`domain` / `external` / `ui`) plus a Dart pub workspace in `packages/`. Code and domain vocabulary are **English** (`job`, `source`, `strategy`, `relevance`, `company board`); UI text is English and Portuguese.
 
 ### What the app does
 
-1. **Jobs feed**: queries every job source in parallel, keeps only Flutter/Dart jobs, ranks them (keyword in the title beats a mention in the description), removes duplicates across sources and shows them newest first, with filters.
+1. **Jobs feed**: shows the shared radar's findings (the collector queries every job source in parallel and keeps only Flutter/Dart jobs), ranked (keyword in the title beats a mention in the description), without duplicates across sources, newest first, with filters.
 2. **Strategies**: ready-made searches for places with no usable API (LinkedIn, Indeed, Gupy, Glassdoor, Wellfound, Google…) and hunting tactics (company career pages, communities, HN threads). Each opens the site's own search for the current keywords.
-3. **My jobs**: the user marks jobs as saved or applied (opening one marks it seen). Signed in: stored in the user's own Firestore collection (`users/{uid}/tracked`), synced across devices; signed out: on the device (`shared_preferences`), moved to the cloud on sign-in. Each record keeps a snapshot of the job, so it stays listed after the posting leaves the feed. Jobs found elsewhere (LinkedIn…) are added by hand with `JobSourceEnum.manual`; manual jobs never appear in the feed or in source filters (`isSearchable`).
-4. **Shared radar** (`server/` + Firebase): a collector run hourly by GitHub Actions does the search when a check is due and publishes findings to Firestore (`jobs`, `radar/state`). Anyone signed in (email/password) reads them; only owners (`owners/{uid}`, created by hand in the console) can pause, resume or request a check. Signed out, or with Firebase not configured, the app searches directly as before.
+3. **My jobs**: the user marks jobs as saved or applied (opening one marks it seen). Stored in the user's own Firestore collection (`users/{uid}/tracked`), synced across devices. Each record keeps a snapshot of the job, so it stays listed after the posting leaves the feed. Jobs found elsewhere (LinkedIn…) are added by hand with `JobSourceEnum.manual`; manual jobs never appear in the feed or in source filters (`isSearchable`).
+4. **Shared radar** (`server/` + Firebase): a collector run hourly by GitHub Actions does the search when a check is due and publishes findings to Firestore (`jobs`, `radar/state`). Anyone signed in (email/password, or as a guest: Firebase anonymous auth, upgradable to email/password with the same uid) reads them; only owners (`owners/{uid}`, created by hand in the console) can pause, resume or request a check.
 5. Planned (not built yet): user-editable company list and keywords, notes per application.
 
 ### Repository layout
@@ -59,7 +59,7 @@ flutter test --update-goldens
 cd packages/job_radar_core && dart test
 cd packages/job_radar_core && dart test --run-skipped -t live
 cd server && dart test
-server/run.sh [--now]           # one collector tick from the terminal (needs ~/.config/job_radar/env)
+server/run.sh [--now]           # one collector tick (settings: secrects/collector.env, git-ignored)
 firebase emulators:exec --project demo-job-radar "cd packages/job_radar_cloud && dart test --run-skipped -t emulator"
 firebase emulators:exec --only firestore --project demo-job-radar "cd server && dart test --run-skipped -t emulator"
 flutter run --dart-define-from-file=.env
