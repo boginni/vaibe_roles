@@ -10,7 +10,7 @@ environment:
 
 workspace:
   - packages/*
-  - server
+  - components/job_collector_service
 
 dependencies:
   flutter:

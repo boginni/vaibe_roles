@@ -38,6 +38,14 @@ class CloudJobStore {
     );
   }
 
+  Future<void> setPaused({required bool paused}) {
+    return firestore.set(
+      CloudPaths.radarState,
+      {'isPaused': paused},
+      mask: RadarState.pauseFields,
+    );
+  }
+
   Future<int> saveResult(
     List<JobEntity> jobs, {
     required Set<JobSourceEnum> answeredSources,

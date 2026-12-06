@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:job_radar_cloud/job_radar_cloud.dart';
 import 'package:job_radar_core/job_radar_core.dart';
-import 'package:job_radar_server/job_radar_server.dart';
+import 'package:job_collector_service/job_collector_service.dart';
 import 'package:test/test.dart';
 
 class FakeSource extends JobSourceDatasource {
@@ -52,6 +52,10 @@ class FakeStore implements CloudJobStore {
   @override
   Future<void> requestRun(DateTime at) async =>
       state = state.copyWith(runRequestedAt: () => at);
+
+  @override
+  Future<void> setPaused({required bool paused}) async =>
+      state = state.copyWith(isPaused: paused);
 
   @override
   Future<int> saveResult(
@@ -133,6 +137,32 @@ void main() {
       expect(run?.trigger, RunTriggerEnum.manual);
       expect(store.state.hasPendingRequest, isFalse);
       expect(source.calls, 2);
+    },
+  );
+
+  test(
+    'given a first run '
+    'when the radar is paused, a check is requested and it is resumed '
+    'then the next check follows: none, the earliest allowed time, the schedule',
+    () async {
+      final firstRunAt = now;
+      await collector.collectIfDue();
+      final scheduled = collector.nextCheckAt(store.state);
+
+      await collector.setPaused(paused: true);
+      expect(collector.nextCheckAt(store.state), isNull);
+
+      now = now.add(const Duration(minutes: 10));
+      await collector.requestRun();
+      expect(
+        collector.nextCheckAt(store.state),
+        firstRunAt.add(const Duration(hours: 1)),
+      );
+
+      store.state = store.state.copyWith(runRequestedAt: () => null);
+      await collector.setPaused(paused: false);
+      expect(collector.nextCheckAt(store.state), scheduled);
+      expect(scheduled, isNotNull);
     },
   );
 }

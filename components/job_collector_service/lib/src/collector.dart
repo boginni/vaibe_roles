@@ -31,6 +31,30 @@ class Collector {
     _log('check requested');
   }
 
+  Future<void> setPaused({required bool paused}) async {
+    await store.setPaused(paused: paused);
+    _log(paused ? 'paused' : 'resumed');
+  }
+
+  Future<RadarState> loadState() => store.loadState();
+
+  DateTime? nextCheckAt(RadarState state) {
+    if (state.hasPendingRequest) {
+      return schedule.nextAllowedRunAt(state) ?? state.runRequestedAt;
+    }
+
+    if (state.isPaused) {
+      return null;
+    }
+
+    final next = [
+      schedule.nextRegularRunAt(state),
+      schedule.nextRandomRunAt(state),
+    ].whereType<DateTime>().toList()..sort();
+
+    return next.isEmpty ? null : next.first;
+  }
+
   Future<RadarRun?> collectIfDue() async {
     final state = await store.loadState();
     final startedAt = _clock();
@@ -103,14 +127,11 @@ class Collector {
       return 'paused: nothing to do';
     }
 
-    final next = [
-      schedule.nextRegularRunAt(state),
-      schedule.nextRandomRunAt(state),
-    ].whereType<DateTime>().toList()..sort();
+    final next = nextCheckAt(state);
 
-    return next.isEmpty
+    return next == null
         ? 'nothing due'
-        : 'nothing due: next check at ${next.first.toIso8601String()}';
+        : 'nothing due: next check at ${next.toIso8601String()}';
   }
 
   String _short(String text) =>

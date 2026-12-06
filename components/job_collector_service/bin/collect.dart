@@ -1,9 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:job_radar_cloud/job_radar_cloud.dart';
 import 'package:job_radar_core/job_radar_core.dart';
-import 'package:job_radar_server/job_radar_server.dart';
+import 'package:job_collector_service/job_collector_service.dart';
 
 Future<void> main(List<String> args) async {
   final env = {...await _envFile(), ...Platform.environment};
@@ -18,7 +19,7 @@ Future<void> main(List<String> args) async {
   if (projectId.isEmpty || (emulatorHost == null && serviceAccount == null)) {
     stderr.writeln(
       'Set FIREBASE_PROJECT_ID and FIREBASE_SERVICE_ACCOUNT (the key JSON) or '
-      'GOOGLE_APPLICATION_CREDENTIALS (its path). See server/README.md.',
+      'GOOGLE_APPLICATION_CREDENTIALS (its path). See components/job_collector_service/README.md.',
     );
     exit(64);
   }
@@ -53,13 +54,48 @@ Future<void> main(List<String> args) async {
     log: log,
   );
 
+  if (args.contains('--pause')) {
+    await collector.setPaused(paused: true);
+  }
+
+  if (args.contains('--resume')) {
+    await collector.setPaused(paused: false);
+  }
+
   if (args.contains('--now')) {
     await collector.requestRun();
   }
 
   final run = await collector.collectIfDue();
 
+  if (args.contains('--status-json')) {
+    stdout.writeln(
+      'STATUS ${jsonEncode(_status(collector, await collector.loadState()))}',
+    );
+  }
+
   exit(run?.error == null ? 0 : 1);
+}
+
+Map<String, Object?> _status(Collector collector, RadarState state) {
+  final lastRun = state.lastRun;
+
+  return {
+    'isPaused': state.isPaused,
+    'hasPendingRequest': state.hasPendingRequest,
+    'nextCheckAt': collector.nextCheckAt(state)?.toUtc().toIso8601String(),
+    'lastRun': lastRun == null
+        ? null
+        : {
+            'finishedAt': (lastRun.finishedAt ?? lastRun.startedAt)
+                .toUtc()
+                .toIso8601String(),
+            'foundJobs': lastRun.foundJobs,
+            'newJobs': lastRun.newJobs,
+            'failedSources': lastRun.failedSources.keys.toList(),
+            'error': lastRun.error,
+          },
+  };
 }
 
 Future<String?> _serviceAccountJson(Map<String, String> env) async {
@@ -92,7 +128,7 @@ Future<Map<String, String>> _envFile() async {
   final candidates = [
     Platform.environment['JOB_RADAR_ENV_FILE'],
     'secrects/collector.env',
-    '../secrects/collector.env',
+    '../../secrects/collector.env',
   ].whereType<String>();
 
   for (final candidate in candidates) {
