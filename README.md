@@ -71,6 +71,24 @@ configuration). `FIREBASE_PROJECT_ID` and `FIREBASE_API_KEY` (the web app's key)
 are required: the app only shows the radar's findings and needs a signed-in
 user (an account or a guest).
 
+### Your own Firebase project
+
+`firebase.json` is git-ignored so each clone can point at its own project:
+copy `firebase.example.json` to `firebase.json` (rules, emulators, Hosting),
+then `flutterfire configure` adds your app IDs to it. Settings go in `.env`
+and `secrects/collector.env` (see their examples).
+
+### Web
+
+```bash
+flutter run -d chrome --dart-define-from-file=.env
+flutter build web --release --dart-define-from-file=.env   # → build/web
+firebase deploy --only hosting --project flutter-jobs-5a624  # publishes build/web (Firebase Hosting)
+```
+
+URLs use the hash strategy (`/#/shell`), so any static host works without
+rewrite rules.
+
 The logo and every platform's app icons come from `tool/generate_icons.py`
 (`python3 tool/generate_icons.py`, needs Pillow).
 
