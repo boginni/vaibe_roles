@@ -17,6 +17,7 @@ class SignInController {
     store.state = SignInStoreState.editing(switch (store.state.mode) {
       SignInModeEnum.signIn => SignInModeEnum.createAccount,
       SignInModeEnum.createAccount => SignInModeEnum.signIn,
+      SignInModeEnum.upgradeGuest => SignInModeEnum.upgradeGuest,
     });
   }
 
@@ -27,7 +28,22 @@ class SignInController {
     final result = await switch (mode) {
       SignInModeEnum.signIn => authRepository.signIn(email, password),
       SignInModeEnum.createAccount => authRepository.signUp(email, password),
+      SignInModeEnum.upgradeGuest => authRepository.upgradeGuest(
+        email,
+        password,
+      ),
     };
+
+    store.state = SignInStoreState.editing(mode);
+
+    return result;
+  }
+
+  Future<Result<UserEntity>> continueAsGuest() async {
+    final mode = store.state.mode;
+    store.state = SignInStoreState.submitting(mode);
+
+    final result = await authRepository.continueAsGuest();
 
     store.state = SignInStoreState.editing(mode);
 

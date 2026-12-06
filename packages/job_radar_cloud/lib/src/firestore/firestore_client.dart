@@ -191,7 +191,8 @@ class FirestoreClient {
       return response.data;
     }
 
-    final data = response.data;
+    final raw = response.data;
+    final data = raw is List && raw.isNotEmpty ? raw.first : raw;
     final error = data is Map ? data['error'] : null;
     final message = error is Map ? '${error['message']}' : '$data';
 

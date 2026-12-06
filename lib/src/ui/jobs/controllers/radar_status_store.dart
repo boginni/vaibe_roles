@@ -24,10 +24,6 @@ sealed class RadarStatusStoreState {
 
   factory RadarStatusStoreState.initial() = RadarStatusStoreInitialState;
 
-  factory RadarStatusStoreState.hidden() = RadarStatusStoreHiddenState;
-
-  factory RadarStatusStoreState.signedOut() = RadarStatusStoreSignedOutState;
-
   factory RadarStatusStoreState.failure(Failure failure) =
       RadarStatusStoreFailureState;
 
@@ -37,14 +33,6 @@ sealed class RadarStatusStoreState {
 
 class RadarStatusStoreInitialState extends RadarStatusStoreState {
   const RadarStatusStoreInitialState();
-}
-
-class RadarStatusStoreHiddenState extends RadarStatusStoreState {
-  const RadarStatusStoreHiddenState();
-}
-
-class RadarStatusStoreSignedOutState extends RadarStatusStoreState {
-  const RadarStatusStoreSignedOutState();
 }
 
 class RadarStatusStoreFailureState extends RadarStatusStoreState {

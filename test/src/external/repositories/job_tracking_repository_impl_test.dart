@@ -1,15 +1,11 @@
 import 'package:app_template/src/domain/dto/enums/custom_job_status_enum.dart';
 import 'package:app_template/src/domain/dto/params/add_custom_job_params_entity.dart';
-import 'package:app_template/src/external/datasources/job_tracking_datasource.dart';
 import 'package:app_template/src/external/datasources/auth_session_datasource.dart';
 import 'package:app_template/src/external/datasources/cloud_tracking_datasource.dart';
 import 'package:app_template/src/external/repositories/job_tracking_repository_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:job_radar_cloud/job_radar_cloud.dart';
 import 'package:job_radar_core/job_radar_core.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
-import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 class FakeAuth extends Fake implements AuthSessionDatasource {
   AuthSession? session;
@@ -39,7 +35,6 @@ class FakeCloudTracking extends Fake implements CloudTrackingDatasource {
 
 void main() {
   late JobTrackingRepositoryImpl repository;
-  late JobTrackingDatasource local;
   late FakeAuth auth;
   late FakeCloudTracking cloud;
   final session = AuthSession(
@@ -67,14 +62,10 @@ void main() {
   );
 
   setUp(() {
-    SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.empty();
     now = DateTime.utc(2026, 12, 5, 10);
-    local = JobTrackingDatasource(SharedPreferencesAsync());
-    auth = FakeAuth();
+    auth = FakeAuth()..session = session;
     cloud = FakeCloudTracking();
     repository = JobTrackingRepositoryImpl(
-      local,
       cloud,
       auth,
       clock: () => now,
@@ -93,9 +84,9 @@ void main() {
 
       final tracked = (await repository.getTrackedJobs()).success[job.id]!;
 
-      expect(tracked.savedAt, DateTime.utc(2026, 12, 5, 10));
-      expect(tracked.appliedAt, DateTime.utc(2026, 12, 6, 10));
-      expect(tracked.seenAt, DateTime.utc(2026, 12, 6, 10));
+      expect(tracked.savedAt?.toUtc(), DateTime.utc(2026, 12, 5, 10));
+      expect(tracked.appliedAt?.toUtc(), DateTime.utc(2026, 12, 6, 10));
+      expect(tracked.seenAt?.toUtc(), DateTime.utc(2026, 12, 6, 10));
       expect(tracked.job.title, 'Senior Flutter Engineer');
       expect(tracked.job.source, JobSourceEnum.himalayas);
       expect(tracked.job.logoUrl, 'https://example.com/logo.png');
@@ -113,7 +104,7 @@ void main() {
       now = now.add(const Duration(days: 3));
       final result = await repository.markSeen(job);
 
-      expect(result.success.seenAt, DateTime.utc(2026, 12, 5, 10));
+      expect(result.success.seenAt?.toUtc(), DateTime.utc(2026, 12, 5, 10));
     },
   );
 
@@ -147,34 +138,10 @@ void main() {
   );
 
   test(
-    'given jobs tracked while signed out '
-    'when the user signs in '
-    'then moves them to their cloud collection, keeping the earliest dates, '
-    'and clears local storage',
-    () async {
-      await repository.setApplied(job, applied: true);
-      cloud.records[job.id] = TrackedJobRecord(
-        job: job,
-        appliedAt: DateTime.utc(2026, 12, 1),
-        savedAt: DateTime.utc(2026, 12, 2),
-      );
-      auth.session = session;
-
-      final tracked = (await repository.getTrackedJobs()).success[job.id]!;
-
-      expect(tracked.appliedAt, DateTime.utc(2026, 12, 1).toLocal());
-      expect(tracked.isSaved, isTrue);
-      expect(await local.getAll(), isEmpty);
-    },
-  );
-
-  test(
     'given a signed-in user '
     'when they save, see and unsave a job '
     'then the cloud record follows and is removed when empty',
     () async {
-      auth.session = session;
-
       await repository.setSaved(job, saved: true);
       now = now.add(const Duration(days: 1));
       await repository.markSeen(job);
@@ -189,7 +156,6 @@ void main() {
         DateTime.utc(2026, 12, 6, 10),
       );
       expect(cloud.records[job.id]!.job.description, isEmpty);
-      expect(await local.getAll(), isEmpty);
 
       await repository.setSaved(job, saved: false);
       await repository.setSaved(job, saved: false);
@@ -201,9 +167,9 @@ void main() {
   );
 
   test(
-    'given a signed-out user '
-    'when a job found on LinkedIn is added as applied three days ago '
-    'then stores it locally with a manual source and a full link',
+    'given a job found on LinkedIn '
+    'when it is added as applied three days ago '
+    'then stores it with a manual source and a full link',
     () async {
       final result = await repository.addCustomJob(
         AddCustomJobParamsEntity(
@@ -215,23 +181,21 @@ void main() {
         ),
       );
 
-      final stored = (await local.getAll())[result.success.job.id]!;
+      final stored = cloud.records[result.success.job.id]!;
 
       expect(stored.job.source, JobSourceEnum.manual);
       expect(stored.job.title, 'Flutter Developer');
       expect(stored.job.url, 'https://www.linkedin.com/jobs/view/123');
       expect(stored.appliedAt, DateTime(2026, 12, 2));
-      expect(stored.isSaved, isFalse);
+      expect(stored.savedAt, isNull);
     },
   );
 
   test(
     'given a signed-in user '
     'when a job is added as saved '
-    'then stores it in their cloud collection, not locally',
+    'then stores it in their cloud collection',
     () async {
-      auth.session = session;
-
       final result = await repository.addCustomJob(
         AddCustomJobParamsEntity(
           title: 'Mobile Engineer',
@@ -244,7 +208,20 @@ void main() {
       final record = cloud.records[result.success.job.id]!;
       expect(record.savedAt, DateTime(2026, 12, 5));
       expect(record.job.source, JobSourceEnum.manual);
-      expect(await local.getAll(), isEmpty);
+    },
+  );
+
+  test(
+    'given a signed-out user '
+    'when a job is saved '
+    'then fails as signed out and stores nothing',
+    () async {
+      auth.session = null;
+
+      final result = await repository.setSaved(job, saved: true);
+
+      expect(result.failure, isA<SignedOutFailure>());
+      expect(cloud.records, isEmpty);
     },
   );
 }

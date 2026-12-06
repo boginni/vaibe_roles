@@ -11,9 +11,6 @@ class AuthRepositoryImpl implements AuthRepository {
   const AuthRepositoryImpl(this.datasource);
 
   @override
-  bool get isAvailable => datasource.isAvailable;
-
-  @override
   Future<Result<UserEntity?>> currentUser() async {
     try {
       final session = await datasource.current();
@@ -37,6 +34,29 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Result<UserEntity>> signUp(String email, String password) async {
     try {
       return Result.success(_user(await datasource.signUp(email, password)));
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  @override
+  Future<Result<UserEntity>> continueAsGuest() async {
+    try {
+      return Result.success(_user(await datasource.signInAnonymously()));
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  @override
+  Future<Result<UserEntity>> upgradeGuest(
+    String email,
+    String password,
+  ) async {
+    try {
+      return Result.success(
+        _user(await datasource.linkEmailPassword(email, password)),
+      );
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }

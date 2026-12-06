@@ -19,17 +19,24 @@ class SignInRouteConfig extends AppRouteConfig {
 
   @override
   AppRoute getRouteFromParams(Map<String, String> params) {
-    return SignInRoute();
+    return SignInRoute(upgradeGuest: params['upgrade'] == 'true');
   }
 }
 
 class SignInRoute extends AppRoute {
-  SignInRoute();
+  SignInRoute({this.upgradeGuest = false});
 
-  late final store = SignInStore();
+  final bool upgradeGuest;
+
+  late final store = SignInStore(
+    mode: upgradeGuest ? SignInModeEnum.upgradeGuest : SignInModeEnum.signIn,
+  );
 
   @override
-  String toPath() => Uri(path: '/${SignInRouteConfig.basePath}').toString();
+  String toPath() => Uri(
+    path: '/${SignInRouteConfig.basePath}',
+    queryParameters: upgradeGuest ? {'upgrade': 'true'} : null,
+  ).toString();
 
   @override
   Widget toScreen({Object? extra}) {

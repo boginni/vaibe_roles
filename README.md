@@ -3,23 +3,23 @@
 A personal Flutter app that hunts for Flutter/Dart jobs **everywhere**, not just
 where one board's recommendations point.
 
-- **Jobs tab**: queries 11 sources in parallel, keeps Flutter/Dart jobs, ranks
-  "keyword in the title" above "mentioned in the description", removes
-  duplicates across sources and sorts newest first. Filters: text, keyword in
+- **Jobs tab**: what the radar found in 11 sources: Flutter/Dart jobs, ranked
+  "keyword in the title" above "mentioned in the description", without
+  duplicates across sources, newest first. Filters: text, keyword in
   title, remote only, per source. Tapping a job opens the original posting.
 - **My jobs tab**: save jobs (bookmark) and mark them as applied (check mark);
-  opening a job marks it as seen. Signed in, they sync across your devices
-  (Firestore); signed out, they stay on the device. Saved and applied jobs stay
-  listed even after the posting disappears from the sources.
+  opening a job marks it as seen. They sync across your devices (Firestore).
+  Saved and applied jobs stay listed even after the posting disappears from the sources.
   **Add job** logs applications found elsewhere (LinkedIn, Gupy, referrals…)
   with title, company, link and the date you applied.
 - Company logos where the source provides them, otherwise the site's favicon.
-- **Shared radar** (optional, Firebase): a collector in GitHub Actions checks
+- **Shared radar** (Firebase, required): a collector in GitHub Actions checks
   every 12 hours plus once at a random time in between (never less than an
   hour apart) and publishes the findings to Firestore. Friends who sign in see
-  the same findings and keep their own saved/applied lists. The owner can
-  pause, resume or request a check from the Jobs tab. Without Firebase, the
-  app searches directly as before. Setup: `server/README.md`.
+  the same findings and keep their own saved/applied lists. "Continue without an
+  account" signs in as a guest; a guest can later create an account and keep
+  everything. The owner can
+  pause, resume or request a check from the Jobs tab. Setup: `server/README.md`.
 - **Strategies tab**: one-tap searches on sites that have no public API
   (LinkedIn, Indeed, Glassdoor, Gupy, Programathor, Wellfound…), social
   "hiring" posts, and X-ray Google searches over company ATS pages
@@ -64,16 +64,11 @@ flutter run                                 # connected Android/iOS device or em
 flutter build linux --release               # → build/linux/x64/release/bundle/flutter_jobs
 ```
 
-Optional settings go in `.env` (copy `example.env`) and are passed with
-`--dart-define-from-file=.env`; every key has a default. Set
-`FIREBASE_PROJECT_ID` and `FIREBASE_API_KEY` to turn on sign-in and the shared
-radar.
-
-`GITHUB_TOKEN` is optional; without it the GitHub source uses the
-unauthenticated rate limit (10 searches/minute), which is plenty for this app.
-
-On web, sign in: the shared radar (Firestore) works in the browser, but
-searching the job APIs directly doesn't (they don't send CORS headers).
+Settings go in `.env` (copy `example.env`) and are passed with
+`--dart-define-from-file=.env` (already set in the *main.dart* run
+configuration). `FIREBASE_PROJECT_ID` and `FIREBASE_API_KEY` (the web app's key)
+are required: the app only shows the radar's findings and needs a signed-in
+user (an account or a guest).
 
 The logo and every platform's app icons come from `tool/generate_icons.py`
 (`python3 tool/generate_icons.py`, needs Pillow).

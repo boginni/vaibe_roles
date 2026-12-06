@@ -6,7 +6,7 @@ import 'package:job_radar_core/job_radar_core.dart';
 import 'package:job_radar_server/job_radar_server.dart';
 
 Future<void> main(List<String> args) async {
-  final env = Platform.environment;
+  final env = {...await _envFile(), ...Platform.environment};
 
   void log(String message) =>
       stdout.writeln('${DateTime.now().toIso8601String()} $message');
@@ -71,5 +71,63 @@ Future<String?> _serviceAccountJson(Map<String, String> env) async {
 
   final path = env['GOOGLE_APPLICATION_CREDENTIALS'] ?? '';
 
-  return path.isEmpty ? null : File(path).readAsString();
+  if (path.isEmpty) {
+    return null;
+  }
+
+  final file = File(path);
+
+  if (!file.existsSync()) {
+    stderr.writeln(
+      'Service-account key not found at $path. Download it from Firebase: '
+      'Project settings → Service accounts → Generate new private key.',
+    );
+    exit(66);
+  }
+
+  return file.readAsString();
+}
+
+Future<Map<String, String>> _envFile() async {
+  final candidates = [
+    Platform.environment['JOB_RADAR_ENV_FILE'],
+    'secrects/collector.env',
+    '../secrects/collector.env',
+  ].whereType<String>();
+
+  for (final candidate in candidates) {
+    final file = File(candidate);
+
+    if (!file.existsSync()) {
+      continue;
+    }
+
+    final values = <String, String>{};
+
+    for (final line in await file.readAsLines()) {
+      final trimmed = line.trim();
+      final separator = trimmed.indexOf('=');
+
+      if (trimmed.startsWith('#') || separator <= 0) {
+        continue;
+      }
+
+      values[trimmed.substring(0, separator).trim()] = trimmed
+          .substring(separator + 1)
+          .trim();
+    }
+
+    final credentials = values['GOOGLE_APPLICATION_CREDENTIALS'];
+
+    if (credentials != null &&
+        credentials.isNotEmpty &&
+        !credentials.startsWith('/')) {
+      values['GOOGLE_APPLICATION_CREDENTIALS'] =
+          '${file.absolute.parent.path}/$credentials';
+    }
+
+    return values;
+  }
+
+  return const {};
 }

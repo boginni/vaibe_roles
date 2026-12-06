@@ -6,4 +6,6 @@ class UserEntity {
 
   final String uid;
   final String email;
+
+  bool get isGuest => email.isEmpty;
 }

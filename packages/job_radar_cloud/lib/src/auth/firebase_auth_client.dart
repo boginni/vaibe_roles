@@ -28,6 +28,29 @@ class FirebaseAuthClient {
     return _passwordRequest('accounts:signInWithPassword', email, password);
   }
 
+  Future<AuthSession> signInAnonymously() async {
+    final data = await _post('$_identityRoot/accounts:signUp', {
+      'returnSecureToken': true,
+    });
+
+    return _session(data);
+  }
+
+  Future<AuthSession> linkEmailPassword(
+    AuthSession session,
+    String email,
+    String password,
+  ) async {
+    final data = await _post('$_identityRoot/accounts:signUp', {
+      'idToken': session.idToken,
+      'email': email.trim(),
+      'password': password,
+      'returnSecureToken': true,
+    });
+
+    return _session(data);
+  }
+
   Future<void> sendPasswordReset(String email) async {
     await _post('$_identityRoot/accounts:sendOobCode', {
       'requestType': 'PASSWORD_RESET',
@@ -62,9 +85,13 @@ class FirebaseAuthClient {
       'returnSecureToken': true,
     });
 
+    return _session(data);
+  }
+
+  AuthSession _session(Map<String, dynamic> data) {
     return AuthSession(
       uid: '${data['localId']}',
-      email: '${data['email']}',
+      email: data['email'] is String ? data['email'] as String : '',
       idToken: '${data['idToken']}',
       refreshToken: '${data['refreshToken']}',
       expiresAt: _expiry(data['expiresIn']),

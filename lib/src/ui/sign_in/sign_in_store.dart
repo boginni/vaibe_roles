@@ -3,11 +3,15 @@ import 'package:flutter/foundation.dart';
 enum SignInModeEnum {
   signIn,
   createAccount,
+  upgradeGuest,
 }
 
 class SignInStore extends ChangeNotifier
     implements ValueListenable<SignInStoreState> {
-  SignInStoreState _state = SignInStoreState.editing(SignInModeEnum.signIn);
+  SignInStore({SignInModeEnum mode = SignInModeEnum.signIn})
+    : _state = SignInStoreState.editing(mode);
+
+  SignInStoreState _state;
 
   SignInStoreState get state => _state;
 
