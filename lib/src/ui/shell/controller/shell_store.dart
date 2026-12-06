@@ -1,33 +1,37 @@
 import 'package:flutter/foundation.dart';
 
-class ShellStore extends ChangeNotifier implements ValueListenable<ShellState> {
-  ShellStore();
+enum ShellTabEnum {
+  jobs,
+  tracked,
+  strategies,
+}
 
-  ShellState _state = const ShellLoadingState();
+class ShellStore extends ChangeNotifier
+    implements ValueListenable<ShellStoreState> {
+  ShellStore({ShellTabEnum initialTab = ShellTabEnum.jobs})
+    : _state = ShellStoreState.ready(initialTab);
 
-  ShellState get state => _state;
+  ShellStoreState _state;
 
-  set state(ShellState newState) {
-    _state = newState;
+  ShellStoreState get state => _state;
+
+  set state(ShellStoreState value) {
+    _state = value;
     notifyListeners();
   }
 
   @override
-  ShellState get value => _state;
+  ShellStoreState get value => _state;
 }
 
-sealed class ShellState {
-  const ShellState();
+sealed class ShellStoreState {
+  const ShellStoreState();
+
+  factory ShellStoreState.ready(ShellTabEnum tab) = ShellStoreReadyState;
 }
 
-class ShellLoadingState extends ShellState {
-  const ShellLoadingState();
-}
+class ShellStoreReadyState extends ShellStoreState {
+  const ShellStoreReadyState(this.tab);
 
-class ShellSuccessState extends ShellState {
-  const ShellSuccessState();
-}
-
-class ShellErrorState extends ShellState {
-  const ShellErrorState();
+  final ShellTabEnum tab;
 }

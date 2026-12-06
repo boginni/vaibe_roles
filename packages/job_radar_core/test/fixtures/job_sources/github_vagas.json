@@ -1,0 +1,101 @@
+{
+ "total_count": 1,
+ "items": [
+  {
+   "url": "https://api.github.com/repos/react-brasil/vagas/issues/3044",
+   "repository_url": "https://api.github.com/repos/react-brasil/vagas",
+   "labels_url": "https://api.github.com/repos/react-brasil/vagas/issues/3044/labels{/name}",
+   "comments_url": "https://api.github.com/repos/react-brasil/vagas/issues/3044/comments",
+   "events_url": "https://api.github.com/repos/react-brasil/vagas/issues/3044/events",
+   "html_url": "https://github.com/react-brasil/vagas/issues/3044",
+   "id": 6723117648,
+   "node_id": "I_kwDOBQq_gc8AAAABkLqiUA",
+   "number": 3044,
+   "title": "[Valinhos/SP] Desenvolvedor(a) Full-stack .NET + React Sênior na Hause Tech",
+   "user": {
+    "login": "someone"
+   },
+   "labels": [
+    {
+     "id": 557942053,
+     "node_id": "MDU6TGFiZWw1NTc5NDIwNTM=",
+     "url": "https://api.github.com/repos/react-brasil/vagas/labels/%E2%9A%96%EF%B8%8F%20PJ",
+     "name": "⚖️ PJ",
+     "color": "81ea82",
+     "default": false,
+     "description": "",
+     "archived_at": null,
+     "archived_by": null
+    },
+    {
+     "id": 557942056,
+     "node_id": "MDU6TGFiZWw1NTc5NDIwNTY=",
+     "url": "https://api.github.com/repos/react-brasil/vagas/labels/%F0%9F%8F%A2%20Presencial",
+     "name": "🏢 Presencial",
+     "color": "c5def5",
+     "default": false,
+     "description": "",
+     "archived_at": null,
+     "archived_by": null
+    },
+    {
+     "id": 557942057,
+     "node_id": "MDU6TGFiZWw1NTc5NDIwNTc=",
+     "url": "https://api.github.com/repos/react-brasil/vagas/labels/%F0%9F%91%B4%20Senior",
+     "name": "👴 Senior",
+     "color": "c94f2a",
+     "default": false,
+     "description": "",
+     "archived_at": null,
+     "archived_by": null
+    },
+    {
+     "id": 827226264,
+     "node_id": "MDU6TGFiZWw4MjcyMjYyNjQ=",
+     "url": "https://api.github.com/repos/react-brasil/vagas/labels/%E2%9A%96%EF%B8%8F%20Outros",
+     "name": "⚖️ Outros",
+     "color": "81ea82",
+     "default": false,
+     "description": "",
+     "archived_at": null,
+     "archived_by": null
+    }
+   ],
+   "state": "open",
+   "locked": false,
+   "assignees": [],
+   "milestone": null,
+   "comments": 0,
+   "created_at": "2026-12-01T14:45:51Z",
+   "updated_at": "2026-12-01T14:46:18Z",
+   "closed_at": null,
+   "assignee": null,
+   "author_association": "NONE",
+   "issue_field_values": [],
+   "type": null,
+   "status": {
+    "id": 2,
+    "name": "Backlog",
+    "category": "backlog"
+   },
+   "active_lock_reason": null,
+   "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+   },
+   "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+   },
+   "body": "## Nossa empresa\n\nA **Hause Tech** desenvolve aplicações para grandes empresas: ERP, WMS, TMS, meios de pagamento e outros sistemas de gestão. Estamos buscando uma pessoa sênior para construir soluções completas com a gente.\n\n## Descrição da vaga\n\nBuscamos um(a) Desenvolvedor(a) Full-stack Sênior para atuar na construção e evolução de produtos corporativos de missão crítica, participando desde a a",
+   "timeline_url": "https://api.github.com/repos/react-brasil/vagas/issues/3044/timeline",
+   "performed_via_github_app": null,
+   "state_reason": null,
+   "pinned_comment": null,
+   "score": 1.0
+  }
+ ]
+}

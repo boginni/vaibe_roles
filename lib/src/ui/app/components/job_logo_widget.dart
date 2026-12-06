@@ -1,0 +1,41 @@
+import 'package:app_design_system/app_design_system.dart';
+import 'package:flutter/material.dart';
+import 'package:job_radar_core/job_radar_core.dart';
+
+import '../../../domain/environment.dart';
+
+class JobLogoWidget extends StatelessWidget {
+  const JobLogoWidget({
+    super.key,
+    required this.job,
+    this.size = 40,
+  });
+
+  final JobEntity job;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final favicon = FaviconImage(
+      url: job.url,
+      size: size,
+      proxyUrl: Environment.faviconProxy,
+    );
+    final logoUrl = job.logoUrl;
+
+    if (logoUrl == null || !logoUrl.startsWith('http')) {
+      return favicon;
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size * 0.2),
+      child: Image.network(
+        logoUrl,
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) => favicon,
+      ),
+    );
+  }
+}

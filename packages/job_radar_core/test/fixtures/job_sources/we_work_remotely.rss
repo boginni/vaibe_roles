@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss">
+  <channel>
+    <title>We Work Remotely: Remote jobs in design, programming, marketing and more</title>
+    <link>https://weworkremotely.com/remote-jobs.rss</link>
+    <description>We Work Remotely: Remote jobs in design, programming, marketing and more</description>
+    <language>en-US</language>
+    <ttl>60</ttl>
+    <item>
+      <media:content url="https://wwr-pro.s3.amazonaws.com/logos/0171/7349/logo.gif" type="image/png"/>
+      <title>Included Health: Referral Support Advocate (Temp)</title>
+      <region>USA Only</region>
+      <country></country>
+      <state></state>
+      <skills></skills>
+      <category>All Other Remote</category>
+      <type>Contract</type>
+      <description>&lt;p&gt;&lt;strong&gt;Headquarters:&lt;/strong&gt; Remote &amp;amp; async&lt;/p&gt;</description>
+      <pubDate>Thu, 03 Dec 2026 16:40:05 +0000</pubDate>
+      <expires_at>Sat, 02 Jan 2027 16:40:01 +0000</expires_at>
+      <guid>https://weworkremotely.com/remote-jobs/included-health-referral-support-advocate-temp</guid>
+      <link>https://weworkremotely.com/remote-jobs/included-health-referral-support-advocate-temp</link>
+    </item>
+<item>
+      <title>Kit: Senior Software Engineer II, Agentic Apps</title>
+      <region>USA Only</region>
+      <country></country>
+      <state></state>
+      <skills></skills>
+      <category>Full-Stack Programming</category>
+      <type>Full-Time</type>
+      <description>&lt;p&gt;&lt;strong&gt;Headquarters:&lt;/strong&gt; Remote &amp;amp; async&lt;/p&gt;</description>
+      <pubDate>Thu, 03 Dec 2026 16:20:33 +0000</pubDate>
+      <expires_at>Sat, 02 Jan 2027 16:20:01 +0000</expires_at>
+      <guid>https://weworkremotely.com/remote-jobs/kit-senior-software-engineer-ii-agentic-apps</guid>
+      <link>https://weworkremotely.com/remote-jobs/kit-senior-software-engineer-ii-agentic-apps</link>
+    </item>
+  </channel>
+</rss>

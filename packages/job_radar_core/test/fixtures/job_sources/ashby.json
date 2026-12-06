@@ -1,0 +1,58 @@
+{
+ "jobs": [
+  {
+   "id": "2faa2b63-761f-4839-9c36-3eed7ad8466a",
+   "title": "General Application - Future Openings",
+   "department": "Operations",
+   "team": "Operations",
+   "employmentType": "FullTime",
+   "location": "Remote - US",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [
+    {
+     "location": "HQ",
+     "address": {
+      "postalAddress": {
+       "addressRegion": "CA",
+       "addressCountry": "United States",
+       "addressLocality": "Mountain View"
+      }
+     }
+    },
+    {
+     "location": "NY Office",
+     "address": {
+      "postalAddress": {
+       "addressRegion": "New York",
+       "addressCountry": "United States",
+       "addressLocality": "New York"
+      }
+     }
+    },
+    {
+     "location": "Remote - Global",
+     "address": null
+    }
+   ],
+   "publishedAt": "2025-05-15T21:07:25.786+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Remote",
+   "address": {
+    "postalAddress": {
+     "addressCountry": "United States"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/FlutterFlow/2faa2b63-761f-4839-9c36-3eed7ad8466a",
+   "applyUrl": "https://jobs.ashbyhq.com/FlutterFlow/2faa2b63-761f-4839-9c36-3eed7ad8466a/application",
+   "descriptionHtml": "<p style=\"min-height:1.5em\"><br /><strong>Please note:</strong> this is not a job that's being actively recruited for.<br /><br />We'd love to keep you in mind for future roles if FlutterFlow seems like an interesting place to work, and you didn't see a good match posted on our career site! Add your",
+   "descriptionPlain": "\nPlease note: this is not a job that's being actively recruited for.\n\nWe'd love to keep you in mind for future roles if FlutterFlow seems like an interesting place to work, and you didn't see a good match posted on our career site! Add your resume here, and we may reach out in the future if a role o",
+   "compensation": {
+    "compensationTierSummary": null,
+    "scrapeableCompensationSalarySummary": null,
+    "compensationTiers": [],
+    "summaryComponents": []
+   }
+  }
+ ]
+}

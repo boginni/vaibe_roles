@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "765699778867",
+    "project_id": "flutter-jobs-5a624",
+    "storage_bucket": "flutter-jobs-5a624.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:765699778867:android:12b4ed964eb496d9b3b646",
+        "android_client_info": {
+          "package_name": "dev.bfranca.flutter_jobs"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBp7Fec2zJ9xYH3swjINNvh89VQEg71Kto"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

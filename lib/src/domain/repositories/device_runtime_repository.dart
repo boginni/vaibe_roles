@@ -4,4 +4,6 @@ abstract interface class DeviceRuntimeRepository {
   Future<Result<void>> copyToClipboard(String text);
 
   Future<Result<String?>> getClipboardData();
+
+  Future<Result<void>> openUrl(String url);
 }

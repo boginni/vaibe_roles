@@ -68,3 +68,29 @@ env.json
 .env
 *.g.dart
 #env
+# Golden test failure output
+**/failures/
+
+output/
+outputs/
+
+hosting.*
+firebase_options.dart
+firebase.json
+.firebaserc
+secrets/*
+
+
+firebase_options_old.dart
+firebase_old.json
+google-services_old.json
+# Firebase emulators
+firestore-debug.log
+firebase-debug.log
+
+# Local copies of secrets, never commit
+secrects/
+
+# FlutterFire config: unused (the app reaches Firebase over REST)
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist

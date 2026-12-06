@@ -1,0 +1,3 @@
+tags:
+  emulator:
+    skip: 'Needs the Firebase emulators. Run with: firebase emulators:exec --project demo-job-radar "dart test --run-skipped -t emulator"'

@@ -1,0 +1,303 @@
+{
+ "meta": {
+  "total": 2
+ },
+ "data": [
+  {
+   "id": 174878,
+   "companyId": 5454,
+   "companyDisplayName": null,
+   "companyDisplayLink": null,
+   "companyDisplayAbout": null,
+   "title": "Desenvolvedor Mobile Flutter Pleno",
+   "subtitle": "Atuação em análise de sistemas e desenvolvimento mobile com foco em canais digitais",
+   "description": "<p>A Digisystem busca um profissional com experiência em análise de sistemas, levantamento de requisitos e documentação funcional, além de sólido conhecimento em PL/SQL e integrações entre sistemas para atuar na evolução de canais digitais.</p><h2>Responsabilidades</h2><ul><li>Levantar, analisar e documentar requisitos de negócio e funcionais.</li><li>Elaborar especificações funcionais para soluçõ",
+   "moreInfos": "Selecionamos as principais informações da posição. Para conferir o descritivo completo, clique em \"acessar\"",
+   "countryId": null,
+   "city": null,
+   "state": null,
+   "type": "remote",
+   "expiresAt": null,
+   "expires": false,
+   "expired": false,
+   "externalLink": "https://jobs.recrutei.com.br/digisystem/vacancy/168244-desenvolvedor-mobile-flutter-pleno?utm_source=remotar",
+   "isExternalLink": true,
+   "isPromoted": false,
+   "active": true,
+   "ignoreCompanyBenefits": false,
+   "createdAt": "2026-12-03T12:47:11.148-03:00",
+   "updatedAt": "2026-12-03T12:47:13.214-03:00",
+   "thumbnailUrl": "job-thumbnails/174878.png",
+   "integrationSource": "recrutei",
+   "jobRequirements": [],
+   "jobTags": [
+    {
+     "id": 585119,
+     "jobId": 174878,
+     "tagId": 2,
+     "createdAt": "2026-12-03T12:47:11.170-03:00",
+     "updatedAt": "2026-12-03T12:47:11.170-03:00",
+     "tag": {
+      "id": 2,
+      "name": "🤝🏽 PJ",
+      "createdAt": "2022-06-14T20:58:34.930-03:00",
+      "updatedAt": "2022-06-14T20:58:34.930-03:00",
+      "type": "job"
+     }
+    },
+    {
+     "id": 585120,
+     "jobId": 174878,
+     "tagId": 21,
+     "createdAt": "2026-12-03T12:47:11.173-03:00",
+     "updatedAt": "2026-12-03T12:47:11.173-03:00",
+     "tag": {
+      "id": 21,
+      "name": "😎 Pleno",
+      "createdAt": "2022-12-13T12:03:10.889-03:00",
+      "updatedAt": "2022-12-13T12:03:10.889-03:00",
+      "type": "job"
+     }
+    },
+    {
+     "id": 585121,
+     "jobId": 174878,
+     "tagId": 4,
+     "createdAt": "2026-12-03T12:47:11.176-03:00",
+     "updatedAt": "2026-12-03T12:47:11.176-03:00",
+     "tag": {
+      "id": 4,
+      "name": "🌍 100% Remoto",
+      "createdAt": "2022-06-14T20:58:34.932-03:00",
+      "updatedAt": "2022-06-14T20:58:34.932-03:00",
+      "type": "job"
+     }
+    }
+   ],
+   "country": null,
+   "jobFeaturedInfos": [],
+   "author": null,
+   "jobBenefits": [],
+   "jobSalary": {
+    "id": 162661,
+    "jobId": 174878,
+    "from": null,
+    "to": null,
+    "currency": null,
+    "type": "uninformed",
+    "createdAt": "2026-12-03T12:47:11.156-03:00",
+    "updatedAt": "2026-12-03T12:47:11.156-03:00"
+   },
+   "company": {
+    "id": 5454,
+    "name": "Digisystem",
+    "link": "http://www.digisystem.com.br",
+    "about": "<p>A Digisystem é uma empresa que entende de tecnologia e de negócio, por este motivo nós somos o seu melhor parceiro na jornada da Transformação Digital. &nbsp;A nossa missão é: &nbsp;transformar tecnologia em resultado para a sua empresa! &nbsp;Estamos atuando no mercado com mais de 30 anos de experiência, mais de 1000 funcionários com alto nível de especialização. &nbsp; <br>\nQuando sua história caminha junto à uma das principais inovações do ser humano, dá orgulho de dizer que se reinventar ao longo do processo foi além do necessário. Foi desafiador, curioso e surpreendente. &nbsp;<br>\nE assim está sendo nossa jornada com a tecnologia digital no Brasil, estamos expandindo os nossos horizontes e agora temos presença na Colômbia, nos deixando mais próximo do objetivo de virar uma empresa LATAM. &nbsp;&nbsp;<br>\nHoje nós temos inúmeras certificações com as principais tecnologias e contamos com grandes parceiros para irmos muito além. &nbsp;&nbsp;Acesse o nosso site e saiba muito mais sobre nós!&nbsp;</p>",
+    "active": true,
+    "createdAt": "2025-04-16T20:38:30.472-03:00",
+    "updatedAt": "2025-04-16T20:38:30.472-03:00",
+    "brandColor": null,
+    "companyProfilePicture": {
+     "id": 5357,
+     "companyId": 5454,
+     "url": "https://remotar-assets-prod.s3.sa-east-1.amazonaws.com/company-profile-pictures/cm9kkop0y00cb02v01q8i59qg.jpeg",
+     "mediumUrl": "https://remotar-assets-prod.s3.sa-east-1.amazonaws.com/company-profile-pictures/8KswGXNVJ0FmugHw7I_7MOLItAYSY9Gc-JbtKRf43KfOOaZW_nHSKSYn7AAMR1toQWZUeEIp5EF0oY5c.jpeg",
+     "smallUrl": "https://remotar-assets-prod.s3.sa-east-1.amazonaws.com/company-profile-pictures/u3_wgvHT3YLs6xkHmwGSPuG_61YsKa09oT44btZCX00hIen8VESANkgBK1iqyVXmZSfjWyfG-_ra8kef.jpeg",
+     "createdAt": "2025-04-16T20:38:40.199-03:00",
+     "updatedAt": "2025-04-16T20:38:40.199-03:00"
+    },
+    "companyProfileCover": {
+     "id": 2348,
+     "companyId": 5454,
+     "url": "https://remotar-assets-prod.s3.sa-east-1.amazonaws.com/company-profile-covers/cm9kkourz00cd02v06kve2f1l.jpeg",
+     "mediumUrl": "https://remotar-assets-prod.s3.sa-east-1.amazonaws.com/company-profile-covers/E7uN5dZZ1igtLvbQYbmHcerZ7CJhcDCxVq07p5M3mFnlfZ-hCBn_ZfQNcG-Fpr8djCagpMB1L2PwbkKx.jpeg",
+     "smallUrl": "https://remotar-assets-prod.s3.sa-east-1.amazonaws.com/company-profile-covers/8xqKYwCDa8tjXsu8AjY29tlyahdFpEHsy_GmlCMeiGnHTJUrBIDX_HPSHptArzoMWUMfQWXMveNpDbSY.jpeg",
+     "createdAt": "2025-04-16T20:38:47.857-03:00",
+     "updatedAt": "2025-04-16T20:38:47.857-03:00"
+    },
+    "companyJobBenefits": [],
+    "companyLinks": [
+     {
+      "id": 20894,
+      "companyId": 5454,
+      "title": "Linkedin",
+      "url": "https://www.linkedin.com/company/digisystem/",
+      "createdAt": "2025-04-16T20:40:23.658-03:00",
+      "updatedAt": "2025-04-16T20:40:23.658-03:00"
+     },
+     {
+      "id": 20895,
+      "companyId": 5454,
+      "title": "Youtube",
+      "url": "https://www.youtube.com/channel/UC4df5DoVXkk6EtT1PPHAg2g",
+      "createdAt": "2025-04-16T20:40:23.660-03:00",
+      "updatedAt": "2025-04-16T20:40:23.660-03:00"
+     },
+     {
+      "id": 20896,
+      "companyId": 5454,
+      "title": "Facebook",
+      "url": "https://www.facebook.com/digisystemti/",
+      "createdAt": "2025-04-16T20:40:23.661-03:00",
+      "updatedAt": "2025-04-16T20:40:23.661-03:00"
+     },
+     {
+      "id": 20897,
+      "companyId": 5454,
+      "title": "Instagram",
+      "url": "https://www.instagram.com/digi_system/",
+      "createdAt": "2025-04-16T20:40:23.663-03:00",
+      "updatedAt": "2025-04-16T20:40:23.663-03:00"
+     }
+    ]
+   },
+   "jobCategories": [
+    {
+     "id": 218985,
+     "jobId": 174878,
+     "categoryId": 14,
+     "createdAt": "2026-12-03T12:47:11.180-03:00",
+     "updatedAt": "2026-12-03T12:47:11.180-03:00",
+     "category": {
+      "id": 14,
+      "name": "Programação Mobile",
+      "createdAt": "2022-06-14T20:58:34.918-03:00",
+      "updatedAt": "2022-06-14T20:58:34.918-03:00"
+     }
+    }
+   ]
+  },
+  {
+   "id": 174189,
+   "companyId": 8819,
+   "companyDisplayName": null,
+   "companyDisplayLink": null,
+   "companyDisplayAbout": null,
+   "title": "Senior AI Engineer",
+   "subtitle": "Engenharia sênior de IA (Go e LLMs em produção), remota na América Latina, com início previsto para dezembro de 2026.",
+   "description": "<p><strong>Vaga 100% remota na América Latina, com o rótulo Remote from LATAM no Recruitee (a Rebase classifica a vaga como aberta ao Brasil). Inglês intermediário aparece só como desejável, não como requisito. A origem indica início em dezembro de 2026 e 40 horas por semana; isso não é data de expiração da vaga. Sem faixa salarial. Sem expiração na origem.</strong></p>\n<p>Somnio is a software com",
+   "moreInfos": "",
+   "countryId": null,
+   "city": null,
+   "state": null,
+   "type": "remote",
+   "expiresAt": null,
+   "expires": false,
+   "expired": false,
+   "externalLink": "https://somniosoftware.recruitee.com/o/senior-ai-engineer-1?utm_source=remotar",
+   "isExternalLink": true,
+   "isPromoted": false,
+   "active": true,
+   "ignoreCompanyBenefits": true,
+   "createdAt": "2026-11-28T14:48:08.460-03:00",
+   "updatedAt": "2026-11-28T14:48:10.889-03:00",
+   "thumbnailUrl": "job-thumbnails/174189.png",
+   "integrationSource": null,
+   "jobRequirements": [],
+   "jobTags": [
+    {
+     "id": 582724,
+     "jobId": 174189,
+     "tagId": 23,
+     "createdAt": "2026-11-28T14:48:08.469-03:00",
+     "updatedAt": "2026-11-28T14:48:08.469-03:00",
+     "tag": {
+      "id": 23,
+      "name": "🧓🏽 Sênior",
+      "createdAt": "2022-12-13T12:05:35.999-03:00",
+      "updatedAt": "2022-12-13T12:05:35.999-03:00",
+      "type": "job"
+     }
+    },
+    {
+     "id": 582725,
+     "jobId": 174189,
+     "tagId": 13,
+     "createdAt": "2026-11-28T14:48:08.473-03:00",
+     "updatedAt": "2026-11-28T14:48:08.473-03:00",
+     "tag": {
+      "id": 13,
+      "name": "✈️ Vaga internacional",
+      "createdAt": "2022-06-14T20:58:34.941-03:00",
+      "updatedAt": "2022-07-30T19:33:05.066-03:00",
+      "type": "job"
+     }
+    },
+    {
+     "id": 582726,
+     "jobId": 174189,
+     "tagId": 4,
+     "createdAt": "2026-11-28T14:48:08.476-03:00",
+     "updatedAt": "2026-11-28T14:48:08.476-03:00",
+     "tag": {
+      "id": 4,
+      "name": "🌍 100% Remoto",
+      "createdAt": "2022-06-14T20:58:34.932-03:00",
+      "updatedAt": "2022-06-14T20:58:34.932-03:00",
+      "type": "job"
+     }
+    }
+   ],
+   "country": null,
+   "jobFeaturedInfos": [],
+   "author": null,
+   "jobBenefits": [],
+   "jobSalary": {
+    "id": 161972,
+    "jobId": 174189,
+    "from": 0,
+    "to": 0,
+    "currency": "BRL",
+    "type": "uninformed",
+    "createdAt": "2026-11-28T14:48:08.483-03:00",
+    "updatedAt": "2026-11-28T14:48:08.483-03:00"
+   },
+   "company": {
+    "id": 8819,
+    "name": "Somnio Software",
+    "link": "https://somniosoftware.com/",
+    "about": "<p>A Somnio Software é uma empresa de engenharia de produto nascida no Uruguai, com escritório em Montevidéu (José Ellauri 1142, 11300). É reconhecida por especialização em Flutter e também atua em web, back-end, nuvem e IA, para empresas na América do Norte, Europa e América Latina.</p>\n<p>Fundada como companhia uruguaia, descreve mais de 95 profissionais e mais de 170 aplicativos entregues. O site oficial é somniosoftware.com; o board de vagas fica no Recruitee (somniosoftware.recruitee.com). LinkedIn: https://www.linkedin.com/company/somniosoftware/. Não confundir com outras empresas chamadas Somnio.</p>",
+    "active": true,
+    "createdAt": "2026-11-27T15:24:52.727-03:00",
+    "updatedAt": "2026-11-27T15:24:52.727-03:00",
+    "brandColor": "#165add",
+    "companyProfilePicture": {
+     "id": 7440,
+     "companyId": 8819,
+     "url": "https://remotar-assets-prod.s3.sa-east-1.amazonaws.com/company-profile-pictures/cmwzba3g5009q01n56cy9ebmw.png",
+     "mediumUrl": "https://remotar-assets-prod.s3.sa-east-1.amazonaws.com/company-profile-pictures/069023ccddd07ba4ad22f4f372f5d355159e81b7035709b7dc6495d4bd25ce6c44b0242ef3120eb0.png",
+     "smallUrl": "https://remotar-assets-prod.s3.sa-east-1.amazonaws.com/company-profile-pictures/2633da62c396b4a172e8da4cb03968be164e872463f9e2d616bd234ed340f42473b79005ad791e7e.png",
+     "createdAt": "2026-11-27T15:25:09.088-03:00",
+     "updatedAt": "2026-11-27T15:25:09.088-03:00"
+    },
+    "companyProfileCover": null,
+    "companyJobBenefits": [],
+    "companyLinks": [
+     {
+      "id": 28613,
+      "companyId": 8819,
+      "title": "LinkedIn",
+      "url": "https://www.linkedin.com/company/somniosoftware/",
+      "createdAt": "2026-11-27T15:24:52.735-03:00",
+      "updatedAt": "2026-11-27T15:24:52.735-03:00"
+     }
+    ]
+   },
+   "jobCategories": [
+    {
+     "id": 218064,
+     "jobId": 174189,
+     "categoryId": 13,
+     "createdAt": "2026-11-28T14:48:08.479-03:00",
+     "updatedAt": "2026-11-28T14:48:08.479-03:00",
+     "category": {
+      "id": 13,
+      "name": "Programação",
+      "createdAt": "2022-06-14T20:58:34.917-03:00",
+      "updatedAt": "2022-06-14T20:58:34.917-03:00"
+     }
+    }
+   ]
+  }
+ ]
+}

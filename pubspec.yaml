@@ -1,4 +1,4 @@
-name: nubank_test
+name: app_template
 description: "A new Flutter project."
 
 publish_to: 'none'
@@ -10,6 +10,7 @@ environment:
 
 workspace:
   - packages/*
+  - server
 
 dependencies:
   flutter:
@@ -19,22 +20,30 @@ dependencies:
   custom_go_router:
     path: packages/custom_go_router
 
-  nu_assets:
-    path: packages/nu_assets
+  app_assets:
+    path: packages/app_assets
 
-  nu_l10n:
-    path: packages/nu_l10n
+  app_l10n:
+    path: packages/app_l10n
 
   error_handler_with_result:
     path: packages/error_handler_with_result
 
-  nu_design_system:
-    path: packages/nu_design_system
+  app_design_system:
+    path: packages/app_design_system
 
   cupertino_icons: ^1.0.8
   dio: ^5.4.1
   google_fonts: ^8.0.2
   get_it: ^9.2.1
+
+  job_radar_cloud:
+    path: packages/job_radar_cloud
+
+  job_radar_core:
+    path: packages/job_radar_core
+  url_launcher: ^6.3.3
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:

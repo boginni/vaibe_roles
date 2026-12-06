@@ -1,0 +1,22 @@
+name: job_radar_server
+description: "Job radar collector: one scheduled search per run, results published to Firestore. Runs in GitHub Actions or from a terminal."
+version: 0.2.0
+publish_to: 'none'
+
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  dio: ^5.4.1
+  googleapis_auth: ^2.0.0
+  http: ^1.2.0
+  job_radar_cloud:
+    path: ../packages/job_radar_cloud
+  job_radar_core:
+    path: ../packages/job_radar_core
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

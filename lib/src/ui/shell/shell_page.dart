@@ -1,10 +1,13 @@
+import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
-import '../home/pages/home_page.dart';
+import '../jobs/pages/jobs_page.dart';
+import '../strategies/pages/strategies_page.dart';
+import '../tracked_jobs/pages/tracked_jobs_page.dart';
 import 'controller/shell_controller.dart';
 import 'controller/shell_store.dart';
 
-class ShellPage extends StatefulWidget {
+class ShellPage extends StatelessWidget {
   const ShellPage({
     required this.controller,
     super.key,
@@ -13,34 +16,48 @@ class ShellPage extends StatefulWidget {
   final ShellController controller;
 
   @override
-  State<ShellPage> createState() => _ShellPageState();
-}
-
-class _ShellPageState extends State<ShellPage> {
-  ShellController get controller => widget.controller;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (timeStamp) {
-        init();
-      },
-    );
-  }
-
-  Future<void> init() async {
-    await Future.delayed(
-      const .new(milliseconds: 250),
-    );
-
-    widget.controller.store.state = const ShellSuccessState();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return HomePage(
-      controller: controller.homeController,
+    return ValueListenableBuilder(
+      valueListenable: controller.store,
+      builder: (context, state, child) {
+        final tab = switch (state) {
+          ShellStoreReadyState(:final tab) => tab,
+        };
+
+        return Scaffold(
+          body: IndexedStack(
+            index: tab.index,
+            children: [
+              JobsPage(controller: controller.jobsController),
+              TrackedJobsPage(controller: controller.trackedJobsController),
+              StrategiesPage(controller: controller.strategiesController),
+            ],
+          ),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: tab.index,
+            onDestinationSelected: (index) {
+              controller.selectTab(ShellTabEnum.values[index]);
+            },
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.work_outline),
+                selectedIcon: const Icon(Icons.work),
+                label: context.l10n.jobs,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.bookmarks_outlined),
+                selectedIcon: const Icon(Icons.bookmarks),
+                label: context.l10n.my_jobs,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.explore_outlined),
+                selectedIcon: const Icon(Icons.explore),
+                label: context.l10n.strategies,
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

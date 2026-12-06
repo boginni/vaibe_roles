@@ -1,29 +1,36 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
 import '../../app/controllers/app_controller.dart';
-import '../../home/controllers/home_controller.dart';
+import '../../jobs/controllers/jobs_controller.dart';
+import '../../strategies/controllers/strategies_controller.dart';
+import '../../tracked_jobs/controllers/tracked_jobs_controller.dart';
 import 'shell_store.dart';
 
 class ShellController {
   final ShellStore store;
   final AppController appController;
-  final HomeController homeController;
+  final JobsController jobsController;
+  final TrackedJobsController trackedJobsController;
+  final StrategiesController strategiesController;
 
   const ShellController({
     required this.store,
     required this.appController,
-    required this.homeController,
+    required this.jobsController,
+    required this.trackedJobsController,
+    required this.strategiesController,
   });
 
-  Future<void> setThemeMode(ThemeMode? themeMode) async {
-    await appController.setThemeMode(themeMode);
-  }
+  void selectTab(ShellTabEnum tab) {
+    store.state = ShellStoreState.ready(tab);
 
-  Future<void> setLocale(Locale locale) async {
-    await appController.setLocale(locale);
-
-    await Future.wait([
-      homeController.init(),
-    ]);
+    switch (tab) {
+      case ShellTabEnum.jobs:
+        unawaited(jobsController.reloadTracking());
+      case ShellTabEnum.tracked:
+        unawaited(trackedJobsController.load());
+      case ShellTabEnum.strategies:
+        break;
+    }
   }
 }
