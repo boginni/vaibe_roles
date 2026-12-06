@@ -1,4 +1,6 @@
 include: package:flutter_lints/flutter.yaml
+
+
 formatter:
   trailing_commas: preserve
 
@@ -7,6 +9,7 @@ analyzer:
     todo: ignore
   exclude:
     - lib/generated/
+    - secrects/**
     - packages/recup_icons/**
     - packages/m3_widgets/**
     - '**/*.g.dart'
@@ -15,6 +18,13 @@ analyzer:
     - '**/*.mock.dart'
     - lib/firebase_options.dart
     - script/*
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
 
 linter:
   rules:

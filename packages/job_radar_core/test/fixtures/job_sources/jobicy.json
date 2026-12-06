@@ -1,0 +1,37 @@
+{
+ "jobCount": 1,
+ "jobs": [
+  {
+   "id": 165135,
+   "url": "https://jobicy.com/jobs/165135-web-engineer-js-ts-flutter",
+   "jobSlug": "165135-web-engineer-js-ts-flutter",
+   "jobTitle": "Web Engineer - JS, TS, Flutter",
+   "companySlug": "canonical-ltd",
+   "companyName": "Canonical",
+   "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/b4d068a9-221-1.png",
+   "jobIndustry": [
+    "Software Engineering"
+   ],
+   "jobType": [
+    "Full-Time"
+   ],
+   "jobTypeSlugs": [
+    "full-time"
+   ],
+   "jobLevelSlugs": [
+    "entry-level",
+    "junior"
+   ],
+   "jobGeo": "Anywhere",
+   "jobLevel": "Entry-Level, Junior",
+   "jobExcerpt": "Canonical is a leading provider of open-source software and operating systems to the global enterprise and technology markets. Our platform, Ubuntu, is very widely used in breakthrough enterprise initiatives such as public cloud, data science, AI, engineering innovation and IoT. Our customers include the world's leading public cloud and silicon providers, and industry leaders in&hellip;",
+   "jobDescription": "<p><a href=\"https://jobicy.com/company/canonical-ltd\" target=\"_blank\" rel=\"noopener\">Canonical</a> is a leading provider of open-source software and operating systems to the global enterprise and technology markets. Our platform, Ubuntu, is very widely used in breakthrough enterprise initiatives such as public cloud, data science, AI, engineering innovation and IoT. Our customers include the world",
+   "pubDate": "2026-12-01T08:19:17+00:00",
+   "expiryDate": "2026-12-31T23:59:59+00:00",
+   "salaryMin": 48000,
+   "salaryMax": 70000,
+   "salaryCurrency": "USD",
+   "salaryPeriod": "yearly"
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+enum CustomJobStatusEnum {
+  applied,
+  saved,
+}

@@ -1,0 +1,4 @@
+enum JobRelevanceEnum {
+  keywordInTitle,
+  keywordInDescription,
+}

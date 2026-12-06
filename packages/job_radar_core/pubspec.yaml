@@ -1,0 +1,20 @@
+name: job_radar_core
+description: "Pure Dart job sources, parsing and ranking used by the app."
+version: 0.1.0
+publish_to: 'none'
+
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  dio: ^5.4.1
+  xml: ^7.1.0
+  error_handler_with_result:
+    path: ../error_handler_with_result
+
+dev_dependencies:
+  lints: ^6.0.0
+  mocktail: ^1.0.5
+  test: ^1.25.6

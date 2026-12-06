@@ -1,0 +1,183 @@
+# CLAUDE.md
+
+Rules for changing code in this repository. Architecture overview and setup: `README.md`.
+
+## Project
+
+**vaibe_roles** is a personal Flutter **job radar**: it helps its owner (a Flutter developer) find Flutter/Dart openings everywhere, not only where a single board's recommendations point. It ships on Android, iOS, Linux desktop and web as **Flutter Jobs** (`dev.bfranca.flutter-jobs`; Android `dev.bfranca.flutter_jobs`, since Android IDs can't contain hyphens). On web only the signed-in, Firestore-backed feed works: most job APIs block direct browser calls (CORS).
+
+Built from the in-house app template: layered architecture (`domain` / `external` / `ui`) plus a Dart pub workspace in `packages/`. Code and domain vocabulary are **English** (`job`, `source`, `strategy`, `relevance`, `company board`); UI text is English and Portuguese.
+
+### What the app does
+
+1. **Jobs feed**: queries every job source in parallel, keeps only Flutter/Dart jobs, ranks them (keyword in the title beats a mention in the description), removes duplicates across sources and shows them newest first, with filters.
+2. **Strategies**: ready-made searches for places with no usable API (LinkedIn, Indeed, Gupy, Glassdoor, Wellfound, Google…) and hunting tactics (company career pages, communities, HN threads). Each opens the site's own search for the current keywords.
+3. **My jobs**: the user marks jobs as saved or applied (opening one marks it seen). Signed in: stored in the user's own Firestore collection (`users/{uid}/tracked`), synced across devices; signed out: on the device (`shared_preferences`), moved to the cloud on sign-in. Each record keeps a snapshot of the job, so it stays listed after the posting leaves the feed. Jobs found elsewhere (LinkedIn…) are added by hand with `JobSourceEnum.manual`; manual jobs never appear in the feed or in source filters (`isSearchable`).
+4. **Shared radar** (`server/` + Firebase): a collector run hourly by GitHub Actions does the search when a check is due and publishes findings to Firestore (`jobs`, `radar/state`). Anyone signed in (email/password) reads them; only owners (`owners/{uid}`, created by hand in the console) can pause, resume or request a check. Signed out, or with Firebase not configured, the app searches directly as before.
+5. Planned (not built yet): user-editable company list and keywords, notes per application.
+
+### Repository layout
+
+```
+lib/                       Flutter app (domain / external / ui)
+packages/job_radar_core/   pure Dart: job sources, models, parsing, ranking (JobSearchService)
+packages/job_radar_cloud/  Firestore + Firebase Auth over REST, document mappings, RunSchedule (shared by app and collector)
+packages/*                 other template packages (l10n, router, Result, design system, assets)
+server/                    collector (dart:io): one scheduled search per run, writes to Firestore; tests in server/test
+firebase/                  Firestore security rules (source of truth; deploy with the Firebase CLI)
+.github/workflows/         job-radar.yml: hourly collector tick
+```
+- Job search logic has **one home**: `job_radar_core`. The app only composes it (`createDefaultJobSources`, `JobSearchService`); never copy source code into the app.
+- `job_radar_core` must stay pure Dart: no Flutter, no `dart:io` (it runs in the app on every platform and in the service).
+- Firebase is reached only through `job_radar_cloud` (REST: FlutterFire has no Linux support and Dart has no Admin SDK). Don't add FlutterFire plugins. Document shapes live there (`RadarJob`, `TrackedJobRecord`, `RadarState`, `CloudPaths`); app and collector never write Firestore fields by hand.
+- Any change to what clients may read or write goes in `firebase/firestore.rules` **and** its emulator test (`packages/job_radar_cloud/test/emulator_test.dart`). The collector's service-account key and the owner's identity never go into the repo: secrets live in GitHub Actions secrets and the local `.env`.
+
+### Job sources: rules
+
+- **One source = one datasource** in `packages/job_radar_core/lib/src/sources/`, implementing `JobSourceDatasource`. It does all I/O and parsing for that source and nothing else. Adding a source is: model in `lib/src/models/`, datasource, enum value in `JobSourceEnum`, an entry in `createDefaultJobSources` (the app picks it up), a test with a trimmed real payload in `test/fixtures/job_sources/`.
+- **Only public APIs and feeds** (JSON APIs, RSS, public ATS boards such as Greenhouse/Lever/Ashby, HN Algolia, GitHub search). Never scrape HTML or log into sites whose terms forbid automated access (LinkedIn, Indeed, Glassdoor, Gupy…); those go in Strategies as search links.
+- **Attribution is mandatory** (Remotive, Remote OK, Jobicy and others make it a condition of API access): every job shows its source's name and opens the original job URL the source returned. Never rewrite or strip those URLs.
+- **One source failing never breaks the feed.** The repository collects successes and per-source failures; the UI shows which sources failed.
+- **Be polite:** no retries in tight loops. The app fetches on open and on pull-to-refresh. The collector ticks hourly but searches only every 12 h plus one random check per window, and **never starts two checks less than one hour apart** (regular, random or requested; `RunSchedule` enforces it): don't shorten these. Send a generic `User-Agent`, never the user's personal data.
+- **Filtering, ranking and de-duplication are business logic** and live in `JobSearchService` (core), never in datasources or widgets. The app's `JobsRepositoryImpl` only wraps it in `Result`. Datasources may pass the keyword to the source's own search, but return what the source gave them.
+- Endpoints change without notice. When a source breaks, fix its model/datasource with a fresh payload and update its test fixture; don't add fallbacks in other layers.
+
+## Existing code is the standard, read with context
+
+Follow the existing code by default, but remember the template parts were written before this project existed.
+- When a pattern conflicts with these rules or doesn't fit the need, point it out instead of quietly repeating or diverging from it.
+- **Making later refactoring easy is the goal.** When it's unclear how something will scale, build it to come apart easily: small pieces, constructor-injected dependencies, nothing tangled with other features.
+- Don't start unrequested refactors. Suggest them and let the user decide.
+
+## Commands
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter test --update-goldens
+cd packages/job_radar_core && dart test
+cd packages/job_radar_core && dart test --run-skipped -t live
+cd server && dart test
+server/run.sh [--now]           # one collector tick from the terminal (needs ~/.config/job_radar/env)
+firebase emulators:exec --project demo-job-radar "cd packages/job_radar_cloud && dart test --run-skipped -t emulator"
+firebase emulators:exec --only firestore --project demo-job-radar "cd server && dart test --run-skipped -t emulator"
+flutter run --dart-define-from-file=.env
+cd packages/app_l10n && flutter gen-l10n
+cd packages/app_assets && dart run scripts/generate_sources.dart
+python3 tool/generate_icons.py   # redraw the logo and every platform's app icons (Pillow)
+```
+
+Verify every change with `flutter analyze` (covers the whole workspace) and the tests of every package touched, and say when a change isn't exercised by tests. The workspace includes the Flutter app, so `pub get` anywhere needs the Flutter SDK.
+
+## Layer rules (non-negotiable)
+
+```
+lib/src/domain/     entities, params, enums, repository contracts, Environment
+lib/src/external/   datasources, models (JSON/XML parsing), repository implementations, interceptors, SDK wrappers
+lib/src/ui/         app shell, routes, pages, controllers, stores, components
+```
+- `ui` imports only `domain` and workspace packages, never `external/`. Sole exception: `ui/app/app_dependencies.dart` (composition root).
+- `domain` never imports `external/` or `ui/`, and never Flutter UI or SDK packages.
+- `external` implements domain contracts and is the only layer touching SDKs and I/O (Dio, `xml`, `url_launcher`, clipboard, storage…).
+- Repository constructor parameters are interface/abstract types where one exists, never `*Impl`.
+
+## Platform independence
+
+- Don't import `dart:io` or write platform-specific code. Parse dates, HTML entities and the like in Dart (see `external/utils/`), not with `dart:io` helpers such as `HttpDate`.
+- An unsupported plugin gets a fallback inside its datasource; platform checks never leak upward.
+
+## Workspace packages (`packages/`)
+
+Each package is built to be **exported to another project as is**.
+
+| Package | Holds | Depends on |
+| --- | --- | --- |
+| `error_handler_with_result` | `Result<T>`, `Failure` hierarchy | — |
+| `custom_go_router` | Typed routes over `go_router` | — |
+| `app_l10n` | Strings (`.arb`) and `context.l10n` | — |
+| `app_assets` | Images and other assets + generated accessors | — |
+| `app_design_system` | Generic design-system widgets (atoms) | `app_assets` |
+| `job_radar_core` | Job sources, models, HTML/date utils, Dio setup, `JobSearchService` | `error_handler_with_result` |
+| `job_radar_cloud` | Firestore/Auth REST clients, `CloudPaths`, `RadarJob`, `TrackedJobRecord`, `RadarState`, `RunSchedule`, cloud failures | `job_radar_core`, `error_handler_with_result` |
+
+- A package never imports the app (`package:app_template/...`) or another package's `lib/src`. Keep the graph shallow and acyclic and justify new edges.
+- Each package is complete: own `pubspec.yaml`, `README.md`, barrel file `lib/<package>.dart`, and code generation run from inside it.
+- Job search logic lives in `job_radar_core`; app-only logic (strategies, UI filters) stays in `lib/`.
+- **Strings (l10n):** UI text goes in **both** `packages/app_l10n/lib/src/l10n/intl_en.arb` and `intl_pt.arb` via `context.l10n.<key>`, then `flutter gen-l10n`. No hard-coded UI strings. Proper nouns that are data (source names, site names, company names) are not UI text.
+  - Name each key after its English text in snake_case (`no_jobs_match_your_filters`). Long texts keep the identifying words (`open_jobs_on_x_board_search`).
+  - Placeholders: `x`, `y`, `z`, `w` in that order, in the key and in the ARB placeholder: "{x} jobs" → `x_jobs`. (Old template keys such as `showing_x_history` use `count`; don't copy that.)
+  - The agent may move hard-coded strings in its own diff to both `.arb` files and run `flutter gen-l10n` without asking.
+- Don't extract new packages unasked. Suggest it when it clearly fits.
+
+## Required patterns
+
+### Repository chain
+```
+domain/repositories/x_repository.dart          abstract interface class XRepository { Future<Result<T>> ... }
+external/datasources/x_datasource.dart         class XDatasource { Future<T> ... }   // throws
+external/repositories/x_repository_impl.dart   try { return Result.success(await ds.m()); } catch (e, s) { return Result.failureFromCatch(e, s); }
+```
+- **Datasources are the backend:** all I/O happens there and nowhere else. They throw; they never return `Result`.
+- **Repositories own business logic and composition** and may combine many datasources into one object (`JobsRepositoryImpl` fans out to every `JobSourceDatasource`).
+- Models in `external/dto/models/` extend or build the domain entity (`XModel.fromJson(...)`); entities never know about JSON.
+- New failures extend/implement `Failure` and set `isFatal`: domain ones in `domain/errors/`, HTTP/parsing ones in `external/architecture/`.
+
+### UI feature
+- `XStore extends ChangeNotifier implements ValueListenable<XStoreState>`, with a **sealed** `XStoreState` and a factory constructor per state.
+- **The store holds all state** that affects what's shown (tabs, filters, toggles, data). `StatefulWidget`s hold only framework plumbing (text/scroll controllers, focus nodes) driven from store values.
+- **Controllers are `const`, stateless plain classes**: only `final` injected dependencies (repositories positional, `store` as `required` named, child controllers). They set `store.state` and nothing else UI-related.
+- On failure: `store.state = XStoreState.failure(failure); result.failure.throwError();`. Never swallow errors.
+- `XPage` calls `controller.load()` in a post-frame callback when the state is initial, then switches exhaustively over the state.
+- Widgets for one feature go in its `components/`; shared ones in `ui/app/components/`; generic design-system ones in `packages/app_design_system`.
+- Naming: `XComponent` is a page section owned by that page (`JobsFiltersComponent`); `XWidget` is a small reusable piece (`JobListTileWidget`).
+- Logos: use `JobLogoWidget` (source-provided logo, falling back to the site favicon through `FaviconImage` + `Environment.faviconProxy`). Never fetch logos in datasources.
+
+### Routing
+Every screen must open from a URL or deep link alone.
+- Inputs are primitives in path/query params, parsed leniently, never objects via `extra`. Detail screens take an **id** and load in their controller.
+- Each feature has `XRouteConfig extends AppRouteConfig` (static `basePath`, `hasValidParams`, `getRouteFromParams`) and `XRoute extends AppRoute` (`toPath`, `toScreen`), registered in `app_routes.dart` or `shell_routes.dart`.
+- Navigate with typed routes (`context.goToRoute(XRoute(...))`, `context.pushRoute(...)`), never raw paths or the deprecated `pushAndPopUntilRoutePath` / `popUntilRoutePath`.
+
+### Dependency injection
+- Register datasources and repositories in `AppDependencies._init`, grouped with `// --` separators. Never controllers or stores; routes build those.
+- **Only routes use the service locator** (plus `main.dart` bootstrap). Deeper dependencies are passed through constructors.
+- Locator-resolved dependencies are positional params; everything the caller builds (store, child controllers) is `required` named.
+
+### Configuration
+- Compile-time only, via `Environment` (`String/bool.fromEnvironment`) fed by `--dart-define-from-file=.env`. New keys go in `example.env`. Optional API keys (e.g. a GitHub token) must be optional: the source works without them or is skipped.
+
+## Tests
+
+- Each package tests itself: app tests mirror `lib/src` under `test/src` (`flutter_test`); `job_radar_core` uses `package:test`.
+- Every source model gets a parsing test with a **small, trimmed real payload** in `packages/job_radar_core/test/fixtures/job_sources/` (strip personal data; keep only what the test needs).
+- `JobSearchService` tests cover ranking, de-duplication and partial source failure. Use `mocktail` or small fakes.
+- Live tests (real network) are tagged `live` and skipped by default.
+- Test names follow `given ... when ... then ...`.
+
+## Code style
+
+- Follow `analysis_options.yaml` (relative imports, single quotes, trailing commas, `prefer_final_locals`, no `print`).
+- **No `///` doc comments or explanatory comments**, except for something truly non-obvious (e.g. a source's quirk).
+- Small single-purpose classes; split rather than grow. Prefer `const` constructors and immutable state.
+
+## Coupling and duplication
+
+A guide, not a rule: don't duplicate or extract by reflex.
+- **Duplicate rather than tie together.** Two sources parsing similar JSON copy a few lines rather than share a fragile helper.
+- **Extract only with a real purpose:** a meaningful named operation (`HtmlToText`, `Rfc822Date`), hidden complexity, or a true single point of change.
+- **No webs of calls:** features never reach into each other's controllers, stores or components.
+
+## Privacy and safety
+
+- The owner's name, email, CV and personal data never go into requests, headers, fixtures or commits.
+- Don't auto-apply to jobs or submit forms on the user's behalf. The app finds and organises; the user applies.
+
+## Don't touch without asking
+
+- `.env`, signing configs under `android/` and `ios/`, the version in `pubspec.yaml`.
+
+## Git
+
+- Branches: `main`, feature branches.
+- Conventional Commits: `feat: ...`, `fix: ...`, `chore: ...`.

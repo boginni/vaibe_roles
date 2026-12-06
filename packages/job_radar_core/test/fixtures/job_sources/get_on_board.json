@@ -1,0 +1,140 @@
+{
+ "data": [
+  {
+   "id": "team-lead-flutter-tribu-b2b-grupo-mariposa-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Team Lead Flutter – Tribu B2B",
+    "description_headline": "Qualifications and requirements",
+    "description": "<p>Buscamos un líder de equipo con dominio avanzado en Flutter/Dart y experiencia construyendo aplicaciones multiplataforma para clientes, con foco en calidad y seguridad. Deberá demostrar capacidad para diseñar soluciones multiplataforma complejas, explicar enfoques técnicos a audiencias no técnica",
+    "projects": "<p><strong>Global Mobility Apex, S.A.</strong> es una corporación multinacional de bebidas y alimentos fundada en 1885, con presencia en más de 14 países y más de 15,000 colaboradores. Nuestro portafolio de bebidas es el más amplio de la región, con socios estratégicos como PepsiCo y AB InBev. En lo",
+    "functions_headline": "Job functions",
+    "functions": "<ul><li>Dirigir y monitorear la tribu B2B, un equipo multidisciplinario (Flutter, backend, Data), guiando la entrega técnica y promoviendo buenas prácticas de ingeniería (code review, pruebas automatizadas, CI/CD, métricas de calidad).</li><li>Definir la arquitectura de la app Flutter multiplataform",
+    "benefits_headline": "Conditions",
+    "benefits": "<ul><li>Ambiente de trabajo colaborativo y dinámico.</li><li>Desarrollo profesional continuo y oportunidades de crecimiento.</li><li>Flexibilidad de horarios y equilibrio entre vida laboral y personal.</li></ul>",
+    "desirable_headline": "Desirable skills",
+    "desirable": "<ul><li>Experiencia previa liderando equipos de desarrollo móvil en entornos de producción.</li><li>Dominio avanzado de Flutter/Dart, con aplicaciones multiplataforma publicadas en App Store y Google Play.</li><li>Experiencia en arquitectura de apps Flutter: arquitectura limpia, modularización y ges",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Mobile Development",
+    "perks": [
+     "flexible_hours"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1796252213,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 19,
+    "location_regions": {
+     "data": [
+      {
+       "id": 9,
+       "type": "location_region"
+      }
+     ]
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 2,
+       "type": "location_tenant"
+      },
+      {
+       "id": 3,
+       "type": "location_tenant"
+      },
+      {
+       "id": 27,
+       "type": "location_tenant"
+      },
+      {
+       "id": 1,
+       "type": "location_tenant"
+      },
+      {
+       "id": 7,
+       "type": "location_tenant"
+      },
+      {
+       "id": 6,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 4,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 296,
+       "type": "tag"
+      },
+      {
+       "id": 422,
+       "type": "tag"
+      },
+      {
+       "id": 444,
+       "type": "tag"
+      },
+      {
+       "id": 1658,
+       "type": "tag"
+      },
+      {
+       "id": 1981,
+       "type": "tag"
+      },
+      {
+       "id": 3874,
+       "type": "tag"
+      },
+      {
+       "id": 36809,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "grupo-mariposa",
+      "type": "company",
+      "attributes": {
+       "name": "Grupo Mariposa",
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/12414/logo_grupo_mariposa.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/team-lead-flutter-tribu-b2b-grupo-mariposa-remote"
+   }
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "per_page": 120,
+  "total_pages": 1
+ }
+}

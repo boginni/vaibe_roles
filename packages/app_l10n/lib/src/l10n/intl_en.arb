@@ -1,0 +1,176 @@
+{
+    "locale_name": "English",
+    "locale": "EN",
+    "app_title": "Flutter Jobs",
+    "unknown_error": "Unknown error",
+    "loading": "Loading",
+    "jobs": "Jobs",
+    "strategies": "Strategies",
+    "search_jobs": "Search jobs",
+    "keyword_in_title_only": "Keyword in title",
+    "remote_only": "Remote only",
+    "all_sources": "All sources",
+    "sources": "Sources",
+    "clear_filters": "Clear filters",
+    "try_again": "Try again",
+    "remote": "Remote",
+    "mentioned_in_description": "Mentioned in description",
+    "failed": "failed",
+    "could_not_open_the_link": "Could not open the link",
+    "no_jobs_match_your_filters": "No jobs match your filters",
+    "could_not_load_jobs_from_any_source": "Could not load jobs from any source. Check your connection and try again.",
+    "x_jobs": "{x, plural, =0{No jobs} =1{1 job} other{{x} jobs}}",
+    "@x_jobs": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "x_sources_failed": "{x, plural, =1{1 source failed} other{{x} sources failed}}",
+    "@x_sources_failed": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "x_days_ago": "{x, plural, =0{today} =1{1 day ago} other{{x} days ago}}",
+    "@x_days_ago": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "via_x": "via {x}",
+    "@via_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "strategies_intro_x": "Places the feed can't read automatically. Each link opens that site's own search for \"{x}\". Check a few every day and turn on their alerts.",
+    "@strategies_intro_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "big_job_boards": "Big job boards",
+    "big_job_boards_tip": "No public API. Open the search, sort by date and turn on an email alert for the keyword.",
+    "brazilian_job_boards": "Brazilian job boards",
+    "brazilian_job_boards_tip": "Most Brazilian companies hire through Gupy and similar ATSs, which never show up on international boards.",
+    "remote_and_international_boards": "Remote and international boards",
+    "remote_and_international_boards_tip": "Check the location rules: many 'remote' jobs only hire in some countries or time zones.",
+    "talent_marketplaces": "Talent marketplaces and freelance",
+    "talent_marketplaces_tip": "Build a profile once and they bring companies to you. Freelance gigs also add portfolio and references.",
+    "communities_and_social_posts": "Communities and social posts",
+    "communities_and_social_posts_tip": "Many openings are announced in posts before (or instead of) a job listing. Reply or message the author directly.",
+    "company_career_pages": "Company career pages (X-ray search)",
+    "company_career_pages_tip": "Searches the hiring systems companies use directly. These listings often never reach the big boards.",
+    "my_jobs": "My jobs",
+    "saved": "Saved",
+    "applied": "Applied",
+    "seen": "Seen",
+    "save": "Save",
+    "remove_from_saved": "Remove from saved",
+    "mark_as_applied": "Mark as applied",
+    "unmark_as_applied": "Unmark as applied",
+    "hide_seen": "Hide seen",
+    "applied_x": "Applied {x}",
+    "no_saved_jobs_yet": "No saved jobs yet. Tap the bookmark on a job to keep it here.",
+    "no_applications_yet": "No applications yet. Tap the check mark on a job after you apply to track it here.",
+    "@applied_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "radar_paused": "Radar paused",
+    "last_check_x_next_y": "Last check {x} · next {y}",
+    "not_yet": "not yet",
+    "pause": "Pause",
+    "resume": "Resume",
+    "check_now": "Check now",
+    "checks_must_be_one_hour_apart_next_at_x": "Checks must be one hour apart. Next one allowed at {x}",
+    "@last_check_x_next_y": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            },
+            "y": {
+                "type": "String"
+            }
+        }
+    },
+    "@checks_must_be_one_hour_apart_next_at_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "add_job": "Add job",
+    "job_title": "Job title",
+    "company": "Company",
+    "link": "Link",
+    "paste_the_job_link_linkedin_gupy": "Paste the job link (LinkedIn, Gupy, company site…)",
+    "location": "Location",
+    "required": "Required",
+    "applied_on_x": "Applied on {x}",
+    "saved_on_x": "Saved on {x}",
+    "change_date": "Change date",
+    "added_by_you": "added by you",
+    "could_not_save_the_job": "Could not save the job",
+    "@applied_on_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "@saved_on_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "sign_in": "Sign in",
+    "sign_out": "Sign out",
+    "create_account": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "forgot_password": "Forgot password?",
+    "i_already_have_an_account": "I already have an account",
+    "i_dont_have_an_account": "I don't have an account",
+    "signed_in_as_x": "Signed in as {x}",
+    "sign_in_to_see_the_shared_radar": "Sign in to see the shared radar and sync your jobs across devices",
+    "wrong_email_or_password": "Wrong email or password",
+    "this_email_already_has_an_account": "This email already has an account",
+    "password_must_have_at_least_6_characters": "The password must have at least 6 characters",
+    "enter_a_valid_email": "Enter a valid email",
+    "too_many_attempts_try_again_later": "Too many attempts. Try again later",
+    "could_not_reach_the_server": "Could not reach the server. Check your connection",
+    "password_reset_email_sent_to_x": "Password reset email sent to {x}",
+    "check_requested_runs_within_the_hour": "Check requested: it runs within the hour",
+    "radar_check_requested": "Check requested",
+    "@signed_in_as_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "@password_reset_email_sent_to_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    }
+}

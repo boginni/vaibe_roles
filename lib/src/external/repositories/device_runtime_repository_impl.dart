@@ -26,4 +26,14 @@ class DeviceRuntimeRepositoryImpl implements DeviceRuntimeRepository {
       return Result.failureFromCatch(e, s);
     }
   }
+
+  @override
+  Future<Result<void>> openUrl(String url) async {
+    try {
+      await datasource.openUrl(url);
+      return const Result.success();
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
 }

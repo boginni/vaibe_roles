@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/owners/$(request.auth.uid));
+    }
+
+    function onlyOwnerControls() {
+      return request.resource.data.diff(resource == null ? {} : resource.data)
+          .affectedKeys().hasOnly(['isPaused', 'runRequestedAt'])
+        && (!('isPaused' in request.resource.data)
+          || request.resource.data.isPaused is bool)
+        && (!('runRequestedAt' in request.resource.data)
+          || request.resource.data.runRequestedAt == null
+          || request.resource.data.runRequestedAt is timestamp);
+    }
+
+    // Written only by the collector (service account, bypasses these rules).
+    match /jobs/{jobId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /radar/{document} {
+      allow read: if signedIn();
+      allow create, update: if document == 'state' && isOwner() && onlyOwnerControls();
+      allow delete: if false;
+    }
+
+    // Created by hand in the Firebase console: owners/{your uid}.
+    match /owners/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /users/{uid}/tracked/{jobId} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}
