@@ -13,7 +13,7 @@ Built from the in-house app template: layered architecture (`domain` / `external
 1. **Jobs feed**: shows the shared radar's findings (the collector queries every job source in parallel and keeps only Flutter/Dart jobs), ranked (keyword in the title beats a mention in the description), without duplicates across sources, newest first, with filters.
 2. **Strategies**: ready-made searches for places with no usable API (LinkedIn, Indeed, Gupy, Glassdoor, Wellfound, Google…) and hunting tactics (company career pages, communities, HN threads). Each opens the site's own search for the current keywords.
 3. **My jobs**: the user marks jobs as saved or applied (opening one marks it seen). Stored in the user's own Firestore collection (`users/{uid}/tracked`), synced across devices. Each record keeps a snapshot of the job, so it stays listed after the posting leaves the feed. Jobs found elsewhere (LinkedIn…) are added by hand with `JobSourceEnum.manual`; manual jobs never appear in the feed or in source filters (`isSearchable`).
-4. **Shared radar** (`server/` + Firebase): a collector run hourly by GitHub Actions does the search when a check is due and publishes findings to Firestore (`jobs`, `radar/state`). Anyone signed in (email/password, or as a guest: Firebase anonymous auth, upgradable to email/password with the same uid) reads them; only owners (`owners/{uid}`, created by hand in the console) can pause, resume or request a check.
+4. **Shared radar** (`components/job_collector_service/` + Firebase): a collector on the owner's computer (a tray app, `desktop/install.sh`; the GitHub Actions workflow is kept for later, not set up) does the search when a check is due and publishes findings to Firestore (`jobs`, `radar/state`). Anyone signed in (email/password, or as a guest: Firebase anonymous auth, upgradable to email/password with the same uid) reads them; only owners (`owners/{uid}`, created by hand in the console) can pause, resume or request a check.
 5. Planned (not built yet): user-editable company list and keywords, notes per application.
 
 ### Repository layout
@@ -23,9 +23,9 @@ lib/                       Flutter app (domain / external / ui)
 packages/job_radar_core/   pure Dart: job sources, models, parsing, ranking (JobSearchService)
 packages/job_radar_cloud/  Firestore + Firebase Auth over REST, document mappings, RunSchedule (shared by app and collector)
 packages/*                 other template packages (l10n, router, Result, design system, assets)
-server/                    collector (dart:io): one scheduled search per run, writes to Firestore; tests in server/test
+components/job_collector_service/   collector (dart:io): one scheduled search per run, writes to Firestore; tests in its test/
 firebase/                  Firestore security rules (source of truth; deploy with the Firebase CLI)
-.github/workflows/         job-radar.yml: hourly collector tick
+.github/workflows/         job-radar.yml: hourly collector tick (not set up yet)
 ```
 - Job search logic has **one home**: `job_radar_core`. The app only composes it (`createDefaultJobSources`, `JobSearchService`); never copy source code into the app.
 - `job_radar_core` must stay pure Dart: no Flutter, no `dart:io` (it runs in the app on every platform and in the service).
@@ -38,7 +38,7 @@ firebase/                  Firestore security rules (source of truth; deploy wit
 - **Only public APIs and feeds** (JSON APIs, RSS, public ATS boards such as Greenhouse/Lever/Ashby, HN Algolia, GitHub search). Never scrape HTML or log into sites whose terms forbid automated access (LinkedIn, Indeed, Glassdoor, Gupy…); those go in Strategies as search links.
 - **Attribution is mandatory** (Remotive, Remote OK, Jobicy and others make it a condition of API access): every job shows its source's name and opens the original job URL the source returned. Never rewrite or strip those URLs.
 - **One source failing never breaks the feed.** The repository collects successes and per-source failures; the UI shows which sources failed.
-- **Be polite:** no retries in tight loops. The app fetches on open and on pull-to-refresh. The collector ticks hourly but searches only every 12 h plus one random check per window, and **never starts two checks less than one hour apart** (regular, random or requested; `RunSchedule` enforces it): don't shorten these. Send a generic `User-Agent`, never the user's personal data.
+- **Be polite:** no retries in tight loops. The app fetches on open and on pull-to-refresh. The collector ticks when the next check is due and at least hourly, but searches only every 12 h plus one random check per window, and **never starts two checks less than one hour apart** (regular, random or requested; `RunSchedule` enforces it): don't shorten these. Send a generic `User-Agent`, never the user's personal data.
 - **Filtering, ranking and de-duplication are business logic** and live in `JobSearchService` (core), never in datasources or widgets. The app's `JobsRepositoryImpl` only wraps it in `Result`. Datasources may pass the keyword to the source's own search, but return what the source gave them.
 - Endpoints change without notice. When a source breaks, fix its model/datasource with a fresh payload and update its test fixture; don't add fallbacks in other layers.
 
@@ -58,10 +58,11 @@ flutter test
 flutter test --update-goldens
 cd packages/job_radar_core && dart test
 cd packages/job_radar_core && dart test --run-skipped -t live
-cd server && dart test
-server/run.sh [--now]           # one collector tick (settings: secrects/collector.env, git-ignored)
+cd components/job_collector_service && dart test
+components/job_collector_service/run.sh [--now|--pause|--resume]   # one collector tick (settings: secrects/collector.env, git-ignored)
+components/job_collector_service/desktop/install.sh   # collector as a tray app, started at login (rerun after collector changes)
 firebase emulators:exec --project demo-job-radar "cd packages/job_radar_cloud && dart test --run-skipped -t emulator"
-firebase emulators:exec --only firestore --project demo-job-radar "cd server && dart test --run-skipped -t emulator"
+firebase emulators:exec --only firestore --project demo-job-radar "cd components/job_collector_service && dart test --run-skipped -t emulator"
 flutter run --dart-define-from-file=.env
 cd packages/app_l10n && flutter gen-l10n
 cd packages/app_assets && dart run scripts/generate_sources.dart

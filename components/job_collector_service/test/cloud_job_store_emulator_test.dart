@@ -4,7 +4,7 @@ library;
 import 'package:dio/dio.dart';
 import 'package:job_radar_cloud/job_radar_cloud.dart';
 import 'package:job_radar_core/job_radar_core.dart';
-import 'package:job_radar_server/job_radar_server.dart';
+import 'package:job_collector_service/job_collector_service.dart';
 import 'package:test/test.dart';
 
 const projectId = 'demo-job-radar';

@@ -13,13 +13,14 @@ where one board's recommendations point.
   **Add job** logs applications found elsewhere (LinkedIn, Gupy, referrals…)
   with title, company, link and the date you applied.
 - Company logos where the source provides them, otherwise the site's favicon.
-- **Shared radar** (Firebase, required): a collector in GitHub Actions checks
+- **Shared radar** (Firebase, required): a collector on the owner's computer
+  (tray icon; `components/job_collector_service/desktop/install.sh`) checks
   every 12 hours plus once at a random time in between (never less than an
   hour apart) and publishes the findings to Firestore. Friends who sign in see
   the same findings and keep their own saved/applied lists. "Continue without an
   account" signs in as a guest; a guest can later create an account and keep
   everything. The owner can
-  pause, resume or request a check from the Jobs tab. Setup: `server/README.md`.
+  pause, resume or request a check from the Jobs tab. Setup: `components/job_collector_service/README.md`.
 - **Strategies tab**: one-tap searches on sites that have no public API
   (LinkedIn, Indeed, Glassdoor, Gupy, Programathor, Wellfound…), social
   "hiring" posts, and X-ray Google searches over company ATS pages
@@ -47,7 +48,7 @@ the source's own URL. The company list lives in
 lib/src/                    Flutter app: domain / external / ui (jobs feed, strategies)
 packages/job_radar_core/    pure Dart: job sources, parsing, ranking
 packages/job_radar_cloud/   Firestore + Firebase Auth over REST, shared with the collector
-server/                     collector: scheduled search → Firestore (GitHub Actions)
+components/job_collector_service/   collector: scheduled search → Firestore
 firebase/                   Firestore security rules
 packages/                   app_l10n, app_design_system, app_assets, custom_go_router, error_handler_with_result
 ```
@@ -57,7 +58,7 @@ Rules for contributors (human or AI) are in `CLAUDE.md`.
 ## Running
 
 ```bash
-server/run.sh                               # optional: one collector tick from this terminal
+components/job_collector_service/run.sh                               # optional: one collector tick from this terminal
 flutter pub get
 flutter run -d linux                        # Linux desktop
 flutter run                                 # connected Android/iOS device or emulator
@@ -79,10 +80,10 @@ The logo and every platform's app icons come from `tool/generate_icons.py`
 flutter test                                          # app
 (cd packages/job_radar_core && dart test)             # sources, parsing, ranking (offline)
 (cd packages/job_radar_cloud && dart test)            # Firestore mapping, schedule rules
-(cd server && dart test)                              # collector over a simulated day
+(cd components/job_collector_service && dart test)                              # collector over a simulated day
 # against the Firebase emulators (REST clients, security rules, collector writes):
 firebase emulators:exec --project demo-job-radar "cd packages/job_radar_cloud && dart test --run-skipped -t emulator"
-firebase emulators:exec --only firestore --project demo-job-radar "cd server && dart test --run-skipped -t emulator"
+firebase emulators:exec --only firestore --project demo-job-radar "cd components/job_collector_service && dart test --run-skipped -t emulator"
 (cd packages/job_radar_core && dart test --run-skipped -t live)   # real APIs, prints every job
 ```
 

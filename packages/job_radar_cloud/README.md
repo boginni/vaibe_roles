@@ -1,7 +1,7 @@
 # job_radar_cloud
 
 Pure Dart (no Flutter, no `dart:io`), used by the app on every platform and by
-the collector in `server/`:
+the collector in `components/job_collector_service/`:
 
 - `FirestoreClient`: Firestore over its REST API (get, list, equality query,
   batched commit). Takes a token provider: a Firebase user's ID token in the

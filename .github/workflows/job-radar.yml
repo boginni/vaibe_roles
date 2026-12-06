@@ -33,7 +33,7 @@ jobs:
         run: flutter pub get
 
       - name: Collect if a check is due
-        working-directory: server
+        working-directory: components/job_collector_service
         env:
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

@@ -1,9 +1,11 @@
-# job_radar_server: the collector
+# job_collector_service: the collector
 
 One run = one "tick": read `radar/state` from Firestore, decide whether a
 check is due, and if so search every source (`job_radar_core`) and publish the
-results to the `jobs` collection. GitHub Actions runs a tick every hour
-(`.github/workflows/job-radar.yml`); most ticks read one document and exit.
+results to the `jobs` collection. For now it runs on the owner's computer, as
+a tray app (below) that ticks when the next check is due and at least every
+hour; most ticks read one document and exit. A GitHub Actions workflow
+(`.github/workflows/job-radar.yml`) exists for later but isn't set up yet.
 
 ## Schedule (`RunSchedule` in `packages/job_radar_cloud`)
 
@@ -68,7 +70,7 @@ above what this uses.
 ## Run a tick locally
 
 Settings live in `secrects/collector.env` (git-ignored, next to the key;
-template: `server/collector.example.env`):
+template: `components/job_collector_service/collector.example.env`):
 
 ```
 FIREBASE_PROJECT_ID=flutter-jobs-5a624
@@ -78,9 +80,43 @@ GOOGLE_APPLICATION_CREDENTIALS=service-account.json   # relative to secrects/
 Then, from a terminal or the Android Studio run configuration *collect.dart*:
 
 ```bash
-server/run.sh          # a tick: searches only if a check is due
-server/run.sh --now    # request a check, then tick
+components/job_collector_service/run.sh          # a tick: searches only if a check is due
+components/job_collector_service/run.sh --now    # request a check, then tick
 ```
+
+Other flags: `--pause`, `--resume` (the radar's pause switch, same as the
+owner's buttons in the app) and `--status-json` (prints a final
+`STATUS {...}` line with the pause state, next check and last run; the tray
+reads it).
+
+## Run in the background (tray icon)
+
+```bash
+components/job_collector_service/desktop/install.sh     # build, start now and at every login
+components/job_collector_service/desktop/stop.sh        # stop until the next login
+components/job_collector_service/desktop/uninstall.sh   # remove it
+```
+
+`install.sh` compiles the collector into
+`~/.local/share/flutter-jobs-collector/`, adds a login autostart entry and
+starts the tray. The first time it also installs the Python binding for the
+tray icon (`gir1.2-ayatanaappindicator3-0.1`, asks for your password). It
+reads `secrects/collector.env` from the repo. **Run it again after changing
+the collector's code**: the tray runs the compiled copy, not the sources.
+
+The radar icon in the top bar shows the state:
+
+| Icon | Meaning |
+|---|---|
+| radar | waiting for the next check (time in the menu) |
+| radar with a blue sweep | searching the job sources |
+| pause bars | paused |
+| red dot | the last check failed, or the collector couldn't run (retries in 15 min) |
+
+Its menu shows the next and last check (found / new / failed sources) and has
+**Check now**, **Pause**/**Resume**, **Open log** and **Quit**. The log is
+`~/.local/state/flutter-jobs-collector/collector.log`. Needs a desktop with
+AppIndicator support (Ubuntu's GNOME has it).
 
 Real environment variables override the file (that's how GitHub Actions
 passes its secrets).
@@ -89,7 +125,7 @@ Against the local emulator instead (no key needed):
 
 ```bash
 firebase emulators:start --only firestore,auth --project demo-job-radar
-FIREBASE_PROJECT_ID=demo-job-radar FIRESTORE_EMULATOR_HOST=localhost:8080 dart run server/bin/collect.dart
+FIREBASE_PROJECT_ID=demo-job-radar FIRESTORE_EMULATOR_HOST=localhost:8080 dart run components/job_collector_service/bin/collect.dart
 # and the app: FIREBASE_PROJECT_ID=demo-job-radar, FIREBASE_API_KEY=any,
 # FIRESTORE_EMULATOR_HOST=localhost:8080, AUTH_EMULATOR_HOST=localhost:9099 in .env
 ```

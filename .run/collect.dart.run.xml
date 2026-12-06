@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="collect.dart" type="DartCommandLineRunConfigurationType" factoryName="Dart Command Line Application" nameIsGenerated="true">
-    <option name="filePath" value="$PROJECT_DIR$/server/bin/collect.dart" />
+    <option name="filePath" value="$PROJECT_DIR$/components/job_collector_service/bin/collect.dart" />
     <option name="workingDirectory" value="$PROJECT_DIR$" />
     <method v="2" />
   </configuration>
