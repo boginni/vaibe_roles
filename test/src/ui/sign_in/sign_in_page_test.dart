@@ -88,4 +88,26 @@ void main() {
       expect(repository.calls, ['upgrade ana@example.com']);
     },
   );
+
+  testWidgets(
+    'given the create account screen '
+    'when submitted with an invalid email and a short password '
+    'then shows both field errors from the store and calls nothing',
+    (tester) async {
+      final repository = await pump(tester, SignInModeEnum.createAccount);
+
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'ana');
+      await tester.enterText(fields.at(1), '123');
+      await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
+      await tester.pump();
+
+      expect(find.text('Enter a valid email'), findsOneWidget);
+      expect(
+        find.text('The password must have at least 6 characters'),
+        findsOneWidget,
+      );
+      expect(repository.calls, isEmpty);
+    },
+  );
 }

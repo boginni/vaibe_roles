@@ -13,12 +13,14 @@ class JobsFiltersComponent extends StatelessWidget {
     required this.jobCountBySource,
     required this.searchController,
     required this.onChanged,
+    required this.onClearSearch,
   });
 
   final JobsFilters filters;
   final Map<JobSourceEnum, int> jobCountBySource;
   final TextEditingController searchController;
   final ValueChanged<JobsFilters> onChanged;
+  final VoidCallback onClearSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -41,10 +43,7 @@ class JobsFiltersComponent extends StatelessWidget {
                   ? null
                   : IconButton(
                       icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        searchController.clear();
-                        onChanged(filters.copyWith(text: ''));
-                      },
+                      onPressed: onClearSearch,
                     ),
             ),
             onChanged: (value) => onChanged(filters.copyWith(text: value)),

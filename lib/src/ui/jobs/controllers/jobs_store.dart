@@ -1,5 +1,6 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:job_radar_core/job_radar_core.dart';
 
 import '../../../domain/dto/entities/tracked_job_entity.dart';
@@ -8,6 +9,8 @@ import 'jobs_filters.dart';
 
 class JobsStore extends ChangeNotifier
     implements ValueListenable<JobsStoreState> {
+  final searchController = TextEditingController();
+
   JobsStoreState _state = JobsStoreState.initial();
 
   JobsStoreState get state => _state;
@@ -19,6 +22,12 @@ class JobsStore extends ChangeNotifier
 
   @override
   JobsStoreState get value => _state;
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
 }
 
 sealed class JobsStoreState {

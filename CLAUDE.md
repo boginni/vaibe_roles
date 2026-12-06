@@ -125,8 +125,12 @@ external/repositories/x_repository_impl.dart   try { return Result.success(await
 
 ### UI feature
 - `XStore extends ChangeNotifier implements ValueListenable<XStoreState>`, with a **sealed** `XStoreState` and a factory constructor per state.
-- **The store holds all state** that affects what's shown (tabs, filters, toggles, data). `StatefulWidget`s hold only framework plumbing (text/scroll controllers, focus nodes) driven from store values.
-- **Controllers are `const`, stateless plain classes**: only `final` injected dependencies (repositories positional, `store` as `required` named, child controllers). They set `store.state` and nothing else UI-related.
+- **The store holds all state** that affects what the user sees or submits: data, form values, form errors, filters, tabs, toggles, and any controller (`TextEditingController`, `ScrollController`, `AnimationController`, `FocusNode`…) needed to restore the widget as the user left it. Judge by effect, not by type. The store creates those controllers and disposes them in its `dispose()`; the page that owns the store disposes it. Pages and components keep no variables of their own (no form keys, no controllers, no flags): `AddJobStore` holds the form's text controllers and missing fields, `SignInStore` the email/password controllers and field errors, `JobsStore` the search field's controller.
+- **Validation and reading input belong in the controller**, never in the page: the controller reads the store's values, sets the errors in the store, and the page only maps them to l10n text (`AddJobController.validate()`). No `Form` keys or `validator:` callbacks.
+- **A small widget may keep a controller that only animates what the store already says.** A button's expand `AnimationController` can live in the button, as long as `isExpanded` is in the store. Pages never use this exception.
+- **Per-item state goes in nested stores.** A `JobsStore` (or its success state) would hold a list of per-job stores, each with its own `isExpanded`, and its controller too when that matters; don't stretch the small-widget exception to per-item state.
+- A page's `State` has no fields: it exists only for the post-frame `load()`, `mounted` checks and disposing the store. When unsure where something belongs, ask.
+- **Controllers are `const`, stateless plain classes**: only `final` injected dependencies (repositories positional, `store` as `required` named, child controllers). They set `store.state` (and drive the store's own controllers, e.g. clearing its search field) and nothing else UI-related.
 - On failure: `store.state = XStoreState.failure(failure); result.failure.throwError();`. Never swallow errors.
 - `XPage` calls `controller.load()` in a post-frame callback when the state is initial, then switches exhaustively over the state.
 - Widgets for one feature go in its `components/`; shared ones in `ui/app/components/`; generic design-system ones in `packages/app_design_system`.
