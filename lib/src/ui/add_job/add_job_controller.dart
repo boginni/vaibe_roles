@@ -27,21 +27,29 @@ class AddJobController {
     );
   }
 
-  Future<Result<TrackedJobEntity>> save({
-    required String title,
-    required String company,
-    required String url,
-    required String location,
-  }) async {
+  bool validate() {
+    final missingFields = {
+      if (store.titleController.text.trim().isEmpty) AddJobFieldEnum.title,
+      if (store.companyController.text.trim().isEmpty) AddJobFieldEnum.company,
+    };
+
+    store.state = AddJobStoreState.editing(
+      store.state.form.copyWith(missingFields: missingFields),
+    );
+
+    return missingFields.isEmpty;
+  }
+
+  Future<Result<TrackedJobEntity>> save() async {
     final form = store.state.form;
     store.state = AddJobStoreState.saving(form);
 
     final result = await trackingRepository.addCustomJob(
       AddCustomJobParamsEntity(
-        title: title,
-        company: company,
-        url: url,
-        location: location,
+        title: store.titleController.text,
+        company: store.companyController.text,
+        url: store.urlController.text,
+        location: store.locationController.text,
         status: form.status,
         date: form.date,
       ),

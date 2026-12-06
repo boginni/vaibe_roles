@@ -91,6 +91,21 @@ class JobsController {
     store.state = current.copyWith(filters: filters);
   }
 
+  void clearSearch() {
+    store.searchController.clear();
+
+    final current = store.state;
+
+    if (current is JobsStoreSuccessState) {
+      updateFilters(current.filters.copyWith(text: ''));
+    }
+  }
+
+  void clearFilters() {
+    store.searchController.clear();
+    updateFilters(const JobsFilters());
+  }
+
   Future<Result<void>> openJob(JobEntity job) async {
     final opened = await runtimeRepository.openUrl(job.url);
 

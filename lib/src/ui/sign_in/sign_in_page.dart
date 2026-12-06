@@ -25,40 +25,35 @@ class SignInPage extends StatefulWidget {
 class _SignInPageState extends State<SignInPage> {
   SignInController get controller => widget.controller;
 
-  final formKey = GlobalKey<FormState>();
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
+  SignInStore get store => controller.store;
 
   @override
   void dispose() {
-    emailController.dispose();
-    passwordController.dispose();
+    store.dispose();
     super.dispose();
   }
 
-  String? _validateEmail(String? value) {
-    final email = (value ?? '').trim();
+  String? _errorText(
+    SignInStoreState state,
+    SignInFieldErrorEnum error,
+  ) {
+    if (!state.errors.contains(error)) {
+      return null;
+    }
 
-    return email.contains('@') && email.contains('.')
-        ? null
-        : context.l10n.enter_a_valid_email;
-  }
-
-  String? _validatePassword(String? value) {
-    return (value ?? '').length < 6
-        ? context.l10n.password_must_have_at_least_6_characters
-        : null;
+    return switch (error) {
+      SignInFieldErrorEnum.invalidEmail => context.l10n.enter_a_valid_email,
+      SignInFieldErrorEnum.passwordTooShort =>
+        context.l10n.password_must_have_at_least_6_characters,
+    };
   }
 
   Future<void> onSubmit() async {
-    if (!(formKey.currentState?.validate() ?? false)) {
+    if (!controller.validate()) {
       return;
     }
 
-    final result = await controller.submit(
-      emailController.text,
-      passwordController.text,
-    );
+    final result = await controller.submit();
 
     if (!mounted) {
       return;
@@ -73,7 +68,7 @@ class _SignInPageState extends State<SignInPage> {
   }
 
   void _leave() {
-    if (controller.store.state.mode == SignInModeEnum.upgradeGuest) {
+    if (store.state.mode == SignInModeEnum.upgradeGuest) {
       context.pop(true);
       return;
     }
@@ -97,14 +92,13 @@ class _SignInPageState extends State<SignInPage> {
   }
 
   Future<void> onForgotPassword() async {
-    final email = emailController.text.trim();
-
-    if (_validateEmail(email) case final error?) {
-      _showMessage(error);
+    if (!controller.validateEmail()) {
+      _showMessage(context.l10n.enter_a_valid_email);
       return;
     }
 
-    final result = await controller.sendPasswordReset(email);
+    final email = controller.email;
+    final result = await controller.sendPasswordReset();
 
     if (!mounted) {
       return;
@@ -152,7 +146,7 @@ class _SignInPageState extends State<SignInPage> {
     return Scaffold(
       appBar: AppBar(),
       body: ValueListenableBuilder(
-        valueListenable: controller.store,
+        valueListenable: store,
         builder: (context, state, child) {
           final isBusy = state is SignInStoreSubmittingState;
           final isSignIn = state.mode == SignInModeEnum.signIn;
@@ -161,90 +155,91 @@ class _SignInPageState extends State<SignInPage> {
           return Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
-                key: formKey,
-                child: ListView(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.all(24),
-                  children: [
-                    Text(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.all(24),
+                children: [
+                  Text(
+                    isSignIn
+                        ? context.l10n.sign_in
+                        : context.l10n.create_account,
+                    style: context.textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    isUpgrade
+                        ? context.l10n.create_an_account_to_keep_your_saved_jobs
+                        : context.l10n.sign_in_to_see_the_shared_radar,
+                    style: context.textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 24),
+                  TextFormField(
+                    controller: store.emailController,
+                    autofocus: true,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    textInputAction: TextInputAction.next,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.email,
+                      errorText: _errorText(
+                        state,
+                        SignInFieldErrorEnum.invalidEmail,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: store.passwordController,
+                    obscureText: true,
+                    autofillHints: [
+                      if (isSignIn)
+                        AutofillHints.password
+                      else
+                        AutofillHints.newPassword,
+                    ],
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => isBusy ? null : onSubmit(),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.password,
+                      errorText: _errorText(
+                        state,
+                        SignInFieldErrorEnum.passwordTooShort,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed: isBusy ? null : onSubmit,
+                    child: Text(
                       isSignIn
                           ? context.l10n.sign_in
                           : context.l10n.create_account,
-                      style: context.textTheme.headlineSmall,
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      isUpgrade
-                          ? context
-                                .l10n
-                                .create_an_account_to_keep_your_saved_jobs
-                          : context.l10n.sign_in_to_see_the_shared_radar,
-                      style: context.textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: 24),
-                    TextFormField(
-                      controller: emailController,
-                      autofocus: true,
-                      keyboardType: TextInputType.emailAddress,
-                      autofillHints: const [AutofillHints.email],
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: context.l10n.email,
-                      ),
-                      validator: _validateEmail,
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: passwordController,
-                      obscureText: true,
-                      autofillHints: [
-                        if (isSignIn)
-                          AutofillHints.password
-                        else
-                          AutofillHints.newPassword,
-                      ],
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => isBusy ? null : onSubmit(),
-                      decoration: InputDecoration(
-                        labelText: context.l10n.password,
-                      ),
-                      validator: _validatePassword,
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: isBusy ? null : onSubmit,
+                  ),
+                  const SizedBox(height: 8),
+                  if (!isUpgrade)
+                    TextButton(
+                      onPressed: isBusy ? null : controller.toggleMode,
                       child: Text(
                         isSignIn
-                            ? context.l10n.sign_in
-                            : context.l10n.create_account,
+                            ? context.l10n.i_dont_have_an_account
+                            : context.l10n.i_already_have_an_account,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    if (!isUpgrade)
-                      TextButton(
-                        onPressed: isBusy ? null : controller.toggleMode,
-                        child: Text(
-                          isSignIn
-                              ? context.l10n.i_dont_have_an_account
-                              : context.l10n.i_already_have_an_account,
-                        ),
-                      ),
-                    if (isSignIn)
-                      TextButton(
-                        onPressed: isBusy ? null : onForgotPassword,
-                        child: Text(context.l10n.forgot_password),
-                      ),
-                    if (!isUpgrade) ...[
-                      const Divider(height: 32),
-                      OutlinedButton.icon(
-                        onPressed: isBusy ? null : onContinueAsGuest,
-                        icon: const Icon(Icons.person_outline),
-                        label: Text(context.l10n.continue_without_an_account),
-                      ),
-                    ],
+                  if (isSignIn)
+                    TextButton(
+                      onPressed: isBusy ? null : onForgotPassword,
+                      child: Text(context.l10n.forgot_password),
+                    ),
+                  if (!isUpgrade) ...[
+                    const Divider(height: 32),
+                    OutlinedButton.icon(
+                      onPressed: isBusy ? null : onContinueAsGuest,
+                      icon: const Icon(Icons.person_outline),
+                      label: Text(context.l10n.continue_without_an_account),
+                    ),
                   ],
-                ),
+                ],
               ),
             ),
           );

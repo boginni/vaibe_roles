@@ -22,23 +22,16 @@ class AddJobPage extends StatefulWidget {
 class _AddJobPageState extends State<AddJobPage> {
   AddJobController get controller => widget.controller;
 
-  final formKey = GlobalKey<FormState>();
-  final titleController = TextEditingController();
-  final companyController = TextEditingController();
-  final urlController = TextEditingController();
-  final locationController = TextEditingController();
+  AddJobStore get store => controller.store;
 
   @override
   void dispose() {
-    titleController.dispose();
-    companyController.dispose();
-    urlController.dispose();
-    locationController.dispose();
+    store.dispose();
     super.dispose();
   }
 
-  String? _required(String? value) {
-    return (value ?? '').trim().isEmpty ? context.l10n.required : null;
+  String? _requiredError(AddJobForm form, AddJobFieldEnum field) {
+    return form.missingFields.contains(field) ? context.l10n.required : null;
   }
 
   Future<void> onPickDate(DateTime current) async {
@@ -55,16 +48,11 @@ class _AddJobPageState extends State<AddJobPage> {
   }
 
   Future<void> onSave() async {
-    if (!(formKey.currentState?.validate() ?? false)) {
+    if (!controller.validate()) {
       return;
     }
 
-    final result = await controller.save(
-      title: titleController.text,
-      company: companyController.text,
-      url: urlController.text,
-      location: locationController.text,
-    );
+    final result = await controller.save();
 
     if (!mounted) {
       return;
@@ -77,7 +65,7 @@ class _AddJobPageState extends State<AddJobPage> {
       result.failure.throwError();
     }
 
-    context.pop(controller.store.state.form.status);
+    context.pop(store.state.form.status);
   }
 
   @override
@@ -87,7 +75,7 @@ class _AddJobPageState extends State<AddJobPage> {
         title: Text(context.l10n.add_job),
       ),
       body: ValueListenableBuilder(
-        valueListenable: controller.store,
+        valueListenable: store,
         builder: (context, state, child) {
           final form = state.form;
           final isSaving = state is AddJobStoreSavingState;
@@ -95,93 +83,90 @@ class _AddJobPageState extends State<AddJobPage> {
             context,
           ).formatMediumDate(form.date);
 
-          return Form(
-            key: formKey,
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                TextFormField(
-                  controller: titleController,
-                  autofocus: true,
-                  textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(
-                    labelText: '${context.l10n.job_title} *',
-                  ),
-                  validator: _required,
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              TextFormField(
+                controller: store.titleController,
+                autofocus: true,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: '${context.l10n.job_title} *',
+                  errorText: _requiredError(form, AddJobFieldEnum.title),
                 ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: companyController,
-                  textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(
-                    labelText: '${context.l10n.company} *',
-                  ),
-                  validator: _required,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: store.companyController,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: '${context.l10n.company} *',
+                  errorText: _requiredError(form, AddJobFieldEnum.company),
                 ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: urlController,
-                  keyboardType: TextInputType.url,
-                  textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(
-                    labelText: context.l10n.link,
-                    hintText: context.l10n.paste_the_job_link_linkedin_gupy,
-                  ),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: store.urlController,
+                keyboardType: TextInputType.url,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: context.l10n.link,
+                  hintText: context.l10n.paste_the_job_link_linkedin_gupy,
                 ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: locationController,
-                  textInputAction: TextInputAction.done,
-                  decoration: InputDecoration(
-                    labelText: context.l10n.location,
-                  ),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: store.locationController,
+                textInputAction: TextInputAction.done,
+                decoration: InputDecoration(
+                  labelText: context.l10n.location,
                 ),
-                const SizedBox(height: 24),
-                SegmentedButton<CustomJobStatusEnum>(
-                  segments: [
-                    ButtonSegment(
-                      value: CustomJobStatusEnum.applied,
-                      icon: const Icon(Icons.task_alt),
-                      label: Text(context.l10n.applied),
+              ),
+              const SizedBox(height: 24),
+              SegmentedButton<CustomJobStatusEnum>(
+                segments: [
+                  ButtonSegment(
+                    value: CustomJobStatusEnum.applied,
+                    icon: const Icon(Icons.task_alt),
+                    label: Text(context.l10n.applied),
+                  ),
+                  ButtonSegment(
+                    value: CustomJobStatusEnum.saved,
+                    icon: const Icon(Icons.bookmark_outline),
+                    label: Text(context.l10n.saved),
+                  ),
+                ],
+                selected: {form.status},
+                onSelectionChanged: (value) =>
+                    controller.setStatus(value.first),
+              ),
+              const SizedBox(height: 8),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.event),
+                title: Text(
+                  switch (form.status) {
+                    CustomJobStatusEnum.applied => context.l10n.applied_on_x(
+                      date,
                     ),
-                    ButtonSegment(
-                      value: CustomJobStatusEnum.saved,
-                      icon: const Icon(Icons.bookmark_outline),
-                      label: Text(context.l10n.saved),
+                    CustomJobStatusEnum.saved => context.l10n.saved_on_x(
+                      date,
                     ),
-                  ],
-                  selected: {form.status},
-                  onSelectionChanged: (value) =>
-                      controller.setStatus(value.first),
+                  },
+                  style: context.textTheme.bodyLarge,
                 ),
-                const SizedBox(height: 8),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.event),
-                  title: Text(
-                    switch (form.status) {
-                      CustomJobStatusEnum.applied => context.l10n.applied_on_x(
-                        date,
-                      ),
-                      CustomJobStatusEnum.saved => context.l10n.saved_on_x(
-                        date,
-                      ),
-                    },
-                    style: context.textTheme.bodyLarge,
-                  ),
-                  trailing: TextButton(
-                    onPressed: () => onPickDate(form.date),
-                    child: Text(context.l10n.change_date),
-                  ),
+                trailing: TextButton(
+                  onPressed: () => onPickDate(form.date),
+                  child: Text(context.l10n.change_date),
                 ),
-                const SizedBox(height: 24),
-                FilledButton.icon(
-                  onPressed: isSaving ? null : onSave,
-                  icon: const Icon(Icons.check),
-                  label: Text(context.l10n.save),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                onPressed: isSaving ? null : onSave,
+                icon: const Icon(Icons.check),
+                label: Text(context.l10n.save),
+              ),
+            ],
           );
         },
       ),

@@ -12,7 +12,6 @@ import '../components/jobs_message_component.dart';
 import '../components/jobs_summary_component.dart';
 import '../components/radar_status_component.dart';
 import '../controllers/jobs_controller.dart';
-import '../controllers/jobs_filters.dart';
 import '../controllers/jobs_store.dart';
 import '../controllers/radar_status_store.dart';
 
@@ -33,8 +32,6 @@ class _JobsPageState extends State<JobsPage> {
 
   JobsStore get store => controller.store;
 
-  final searchController = TextEditingController();
-
   @override
   void initState() {
     super.initState();
@@ -47,7 +44,7 @@ class _JobsPageState extends State<JobsPage> {
 
   @override
   void dispose() {
-    searchController.dispose();
+    store.dispose();
     super.dispose();
   }
 
@@ -175,11 +172,6 @@ class _JobsPageState extends State<JobsPage> {
     );
   }
 
-  void onClearFilters() {
-    searchController.clear();
-    controller.updateFilters(const JobsFilters());
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -264,8 +256,9 @@ class _JobsPageState extends State<JobsPage> {
             child: JobsFiltersComponent(
               filters: state.filters,
               jobCountBySource: state.result.jobCountBySource,
-              searchController: searchController,
+              searchController: store.searchController,
               onChanged: controller.updateFilters,
+              onClearSearch: controller.clearSearch,
             ),
           ),
           SliverToBoxAdapter(
@@ -283,7 +276,7 @@ class _JobsPageState extends State<JobsPage> {
                 actionLabel: state.filters.isEmpty
                     ? null
                     : context.l10n.clear_filters,
-                onAction: onClearFilters,
+                onAction: controller.clearFilters,
               ),
             )
           else
