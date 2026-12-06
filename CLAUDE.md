@@ -136,7 +136,7 @@ external/repositories/x_repository_impl.dart   try { return Result.success(await
 - `XPage` calls `controller.load()` in a post-frame callback when the state is initial, then switches exhaustively over the state.
 - Widgets for one feature go in its `components/`; shared ones in `ui/app/components/`; generic design-system ones in `packages/app_design_system`.
 - Naming: `XComponent` is a page section owned by that page (`JobsFiltersComponent`); `XWidget` is a small reusable piece (`JobListTileWidget`).
-- Logos: use `JobLogoWidget` (source-provided logo, falling back to the site favicon through `FaviconImage` + `Environment.faviconProxy`). Never fetch logos in datasources.
+- Logos: use `JobLogoWidget` (source-provided logo, falling back to the site favicon through `FaviconImage` + `Environment.faviconProxy`). Never fetch logos in datasources. Third-party `Image.network` calls set `webHtmlElementStrategy: WebHtmlElementStrategy.fallback`: on web, Flutter fetches images with CORS, which logo hosts and the favicon proxy don't send, so the image falls back to an `<img>` element.
 
 ### Routing
 Every screen must open from a URL or deep link alone.

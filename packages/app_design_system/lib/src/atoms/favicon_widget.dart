@@ -66,6 +66,7 @@ class FaviconImage extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.contain,
+        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
         errorBuilder: (context, error, stackTrace) {
           return PlaceHolderImage(
             size: size,

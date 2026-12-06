@@ -34,6 +34,7 @@ class JobLogoWidget extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.contain,
+        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
         errorBuilder: (context, error, stackTrace) => favicon,
       ),
     );
