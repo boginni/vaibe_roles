@@ -12,11 +12,19 @@ class JobsStore extends ChangeNotifier
   final searchController = TextEditingController();
 
   JobsStoreState _state = JobsStoreState.initial();
+  JobsFilters _filters = const JobsFilters();
 
   JobsStoreState get state => _state;
 
   set state(JobsStoreState value) {
     _state = value;
+    notifyListeners();
+  }
+
+  JobsFilters get filters => _filters;
+
+  set filters(JobsFilters value) {
+    _filters = value;
     notifyListeners();
   }
 
@@ -41,7 +49,6 @@ sealed class JobsStoreState {
 
   factory JobsStoreState.success(
     JobSearchResultEntity result, {
-    required JobsFilters filters,
     required Map<String, TrackedJobEntity> tracked,
   }) = JobsStoreSuccessState;
 }
@@ -61,28 +68,24 @@ class JobsStoreFailureState extends JobsStoreState {
 }
 
 class JobsStoreSuccessState extends JobsStoreState {
-  JobsStoreSuccessState(
+  const JobsStoreSuccessState(
     this.result, {
-    required this.filters,
     required this.tracked,
   });
 
   final JobSearchResultEntity result;
-  final JobsFilters filters;
   final Map<String, TrackedJobEntity> tracked;
 
   JobsStoreSuccessState copyWith({
-    JobsFilters? filters,
     Map<String, TrackedJobEntity>? tracked,
   }) {
     return JobsStoreSuccessState(
       result,
-      filters: filters ?? this.filters,
       tracked: tracked ?? this.tracked,
     );
   }
 
-  late final List<JobEntity> visibleJobs = result.jobs
+  List<JobEntity> visibleJobs(JobsFilters filters) => result.jobs
       .where((job) => filters.matches(job, tracked[job.id]))
       .toList();
 }

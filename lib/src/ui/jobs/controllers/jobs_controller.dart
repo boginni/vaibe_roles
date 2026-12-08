@@ -29,12 +29,7 @@ class JobsController {
   Future<void> load() async {
     unawaited(radarStatusController.load());
 
-    final current = store.state;
-    final filters = current is JobsStoreSuccessState
-        ? current.filters
-        : const JobsFilters();
-
-    if (current is! JobsStoreSuccessState) {
+    if (store.state is! JobsStoreSuccessState) {
       store.state = JobsStoreState.loading();
     }
 
@@ -52,7 +47,6 @@ class JobsController {
 
     store.state = JobsStoreState.success(
       jobsResult.success,
-      filters: filters,
       tracked: trackedResult.success,
     );
   }
@@ -82,23 +76,12 @@ class JobsController {
   }
 
   void updateFilters(JobsFilters filters) {
-    final current = store.state;
-
-    if (current is! JobsStoreSuccessState) {
-      return;
-    }
-
-    store.state = current.copyWith(filters: filters);
+    store.filters = filters;
   }
 
   void clearSearch() {
     store.searchController.clear();
-
-    final current = store.state;
-
-    if (current is JobsStoreSuccessState) {
-      updateFilters(current.filters.copyWith(text: ''));
-    }
+    updateFilters(store.filters.copyWith(text: ''));
   }
 
   void clearFilters() {
@@ -130,6 +113,15 @@ class JobsController {
 
     return _track(
       trackingRepository.setApplied(job, applied: !isApplied),
+      job.id,
+    );
+  }
+
+  Future<Result<void>> toggleDismissed(JobEntity job) {
+    final isDismissed = _trackedOf(job)?.isDismissed ?? false;
+
+    return _track(
+      trackingRepository.setDismissed(job, dismissed: !isDismissed),
       job.id,
     );
   }

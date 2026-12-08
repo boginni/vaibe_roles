@@ -12,6 +12,7 @@ import '../tracked_jobs/controllers/tracked_jobs_controller.dart';
 import '../tracked_jobs/controllers/tracked_jobs_store.dart';
 import 'controller/shell_controller.dart';
 import 'controller/shell_store.dart';
+import 'controller/shell_tab_enum.dart';
 import 'shell_page.dart';
 
 class ShellRouteConfig extends AppRouteConfig {

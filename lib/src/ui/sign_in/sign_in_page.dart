@@ -8,6 +8,8 @@ import 'package:job_radar_cloud/job_radar_cloud.dart';
 import '../app/extensions/context_extensions.dart';
 import '../shell/shell_routes.dart';
 import 'sign_in_controller.dart';
+import 'sign_in_field_error_enum.dart';
+import 'sign_in_mode_enum.dart';
 import 'sign_in_store.dart';
 
 class SignInPage extends StatefulWidget {
@@ -33,11 +35,8 @@ class _SignInPageState extends State<SignInPage> {
     super.dispose();
   }
 
-  String? _errorText(
-    SignInStoreState state,
-    SignInFieldErrorEnum error,
-  ) {
-    if (!state.errors.contains(error)) {
+  String? _errorText(SignInFieldErrorEnum error) {
+    if (!store.errors.contains(error)) {
       return null;
     }
 
@@ -68,7 +67,7 @@ class _SignInPageState extends State<SignInPage> {
   }
 
   void _leave() {
-    if (store.state.mode == SignInModeEnum.upgradeGuest) {
+    if (store.mode == SignInModeEnum.upgradeGuest) {
       context.pop(true);
       return;
     }
@@ -147,10 +146,10 @@ class _SignInPageState extends State<SignInPage> {
       appBar: AppBar(),
       body: ValueListenableBuilder(
         valueListenable: store,
-        builder: (context, state, child) {
-          final isBusy = state is SignInStoreSubmittingState;
-          final isSignIn = state.mode == SignInModeEnum.signIn;
-          final isUpgrade = state.mode == SignInModeEnum.upgradeGuest;
+        builder: (context, store, child) {
+          final isBusy = store.isSubmitting;
+          final isSignIn = store.mode == SignInModeEnum.signIn;
+          final isUpgrade = store.mode == SignInModeEnum.upgradeGuest;
 
           return Center(
             child: ConstrainedBox(
@@ -181,10 +180,7 @@ class _SignInPageState extends State<SignInPage> {
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
                       labelText: context.l10n.email,
-                      errorText: _errorText(
-                        state,
-                        SignInFieldErrorEnum.invalidEmail,
-                      ),
+                      errorText: _errorText(SignInFieldErrorEnum.invalidEmail),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -202,7 +198,6 @@ class _SignInPageState extends State<SignInPage> {
                     decoration: InputDecoration(
                       labelText: context.l10n.password,
                       errorText: _errorText(
-                        state,
                         SignInFieldErrorEnum.passwordTooShort,
                       ),
                     ),

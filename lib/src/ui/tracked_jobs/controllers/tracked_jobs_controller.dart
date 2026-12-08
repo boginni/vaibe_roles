@@ -4,6 +4,7 @@ import '../../../domain/dto/entities/tracked_job_entity.dart';
 import '../../../domain/repositories/device_runtime_repository.dart';
 import '../../../domain/repositories/job_tracking_repository.dart';
 import 'tracked_jobs_store.dart';
+import 'tracked_jobs_tab_enum.dart';
 
 class TrackedJobsController {
   final JobTrackingRepository trackingRepository;
@@ -17,12 +18,7 @@ class TrackedJobsController {
   });
 
   Future<void> load() async {
-    final current = store.state;
-    final tab = current is TrackedJobsStoreSuccessState
-        ? current.tab
-        : TrackedJobsTabEnum.saved;
-
-    if (current is! TrackedJobsStoreSuccessState) {
+    if (store.state is! TrackedJobsStoreSuccessState) {
       store.state = TrackedJobsStoreState.loading();
     }
 
@@ -33,20 +29,16 @@ class TrackedJobsController {
       result.failure.throwError();
     }
 
-    store.state = TrackedJobsStoreState.success(result.success, tab: tab);
+    store.state = TrackedJobsStoreState.success(result.success);
   }
 
   void selectTab(TrackedJobsTabEnum tab) {
-    final current = store.state;
-
-    if (current is TrackedJobsStoreSuccessState) {
-      store.state = TrackedJobsStoreState.success(current.tracked, tab: tab);
-    }
+    store.tab = tab;
   }
 
   Future<void> onJobAdded(TrackedJobsTabEnum tab) async {
-    await load();
     selectTab(tab);
+    await load();
   }
 
   Future<Result<void>> openJob(TrackedJobEntity tracked) async {
@@ -89,7 +81,6 @@ class TrackedJobsController {
       store.state = TrackedJobsStoreState.success(
         {...current.tracked, updated.job.id: updated}
           ..removeWhere((key, value) => value.isEmpty),
-        tab: current.tab,
       );
     }
 

@@ -2,20 +2,24 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../domain/dto/entities/tracked_job_entity.dart';
-
-enum TrackedJobsTabEnum {
-  saved,
-  applied,
-}
+import 'tracked_jobs_tab_enum.dart';
 
 class TrackedJobsStore extends ChangeNotifier
     implements ValueListenable<TrackedJobsStoreState> {
   TrackedJobsStoreState _state = TrackedJobsStoreState.initial();
+  TrackedJobsTabEnum _tab = TrackedJobsTabEnum.saved;
 
   TrackedJobsStoreState get state => _state;
 
   set state(TrackedJobsStoreState value) {
     _state = value;
+    notifyListeners();
+  }
+
+  TrackedJobsTabEnum get tab => _tab;
+
+  set tab(TrackedJobsTabEnum value) {
+    _tab = value;
     notifyListeners();
   }
 
@@ -34,9 +38,8 @@ sealed class TrackedJobsStoreState {
       TrackedJobsStoreFailureState;
 
   factory TrackedJobsStoreState.success(
-    Map<String, TrackedJobEntity> tracked, {
-    required TrackedJobsTabEnum tab,
-  }) = TrackedJobsStoreSuccessState;
+    Map<String, TrackedJobEntity> tracked,
+  ) = TrackedJobsStoreSuccessState;
 }
 
 class TrackedJobsStoreInitialState extends TrackedJobsStoreState {
@@ -54,13 +57,9 @@ class TrackedJobsStoreFailureState extends TrackedJobsStoreState {
 }
 
 class TrackedJobsStoreSuccessState extends TrackedJobsStoreState {
-  TrackedJobsStoreSuccessState(
-    this.tracked, {
-    required this.tab,
-  });
+  TrackedJobsStoreSuccessState(this.tracked);
 
   final Map<String, TrackedJobEntity> tracked;
-  final TrackedJobsTabEnum tab;
 
   late final List<TrackedJobEntity> savedJobs =
       tracked.values.where((e) => e.isSaved).toList()
@@ -70,7 +69,7 @@ class TrackedJobsStoreSuccessState extends TrackedJobsStoreState {
       tracked.values.where((e) => e.isApplied).toList()
         ..sort((a, b) => b.appliedAt!.compareTo(a.appliedAt!));
 
-  List<TrackedJobEntity> get visibleJobs => switch (tab) {
+  List<TrackedJobEntity> jobsIn(TrackedJobsTabEnum tab) => switch (tab) {
     TrackedJobsTabEnum.saved => savedJobs,
     TrackedJobsTabEnum.applied => appliedJobs,
   };

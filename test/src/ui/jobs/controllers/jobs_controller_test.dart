@@ -36,15 +36,14 @@ void main() {
     );
   }
 
-  JobsStoreSuccessState success(JobsFilters filters) {
-    return JobsStoreSuccessState(
-      const JobSearchResultEntity(
+  JobsStoreSuccessState success() {
+    return const JobsStoreSuccessState(
+      JobSearchResultEntity(
         jobs: [],
         jobCountBySource: {},
         failedSources: {},
       ),
-      filters: filters,
-      tracked: const {},
+      tracked: {},
     );
   }
 
@@ -55,15 +54,13 @@ void main() {
     () {
       final store = JobsStore()
         ..searchController.text = 'senior'
-        ..state = success(
-          const JobsFilters(text: 'senior', remoteOnly: true),
-        );
+        ..state = success()
+        ..filters = const JobsFilters(text: 'senior', remoteOnly: true);
 
       build(store).clearFilters();
 
-      final state = store.state as JobsStoreSuccessState;
       expect(store.searchController.text, isEmpty);
-      expect(state.filters.isEmpty, isTrue);
+      expect(store.filters.isEmpty, isTrue);
     },
   );
 
@@ -74,16 +71,14 @@ void main() {
     () {
       final store = JobsStore()
         ..searchController.text = 'senior'
-        ..state = success(
-          const JobsFilters(text: 'senior', remoteOnly: true),
-        );
+        ..state = success()
+        ..filters = const JobsFilters(text: 'senior', remoteOnly: true);
 
       build(store).clearSearch();
 
-      final state = store.state as JobsStoreSuccessState;
       expect(store.searchController.text, isEmpty);
-      expect(state.filters.text, isEmpty);
-      expect(state.filters.remoteOnly, isTrue);
+      expect(store.filters.text, isEmpty);
+      expect(store.filters.remoteOnly, isTrue);
     },
   );
 }

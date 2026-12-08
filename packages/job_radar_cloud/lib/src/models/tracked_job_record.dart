@@ -8,12 +8,14 @@ class TrackedJobRecord {
     this.seenAt,
     this.savedAt,
     this.appliedAt,
+    this.dismissedAt,
   });
 
   final JobEntity job;
   final DateTime? seenAt;
   final DateTime? savedAt;
   final DateTime? appliedAt;
+  final DateTime? dismissedAt;
 
   factory TrackedJobRecord.fromFields(Map<String, Object?> fields) {
     DateTime? date(String key) =>
@@ -28,6 +30,7 @@ class TrackedJobRecord {
       seenAt: date('seenAt'),
       savedAt: date('savedAt'),
       appliedAt: date('appliedAt'),
+      dismissedAt: date('dismissedAt'),
     );
   }
 
@@ -37,6 +40,7 @@ class TrackedJobRecord {
       'seenAt': seenAt?.toUtc(),
       'savedAt': savedAt?.toUtc(),
       'appliedAt': appliedAt?.toUtc(),
+      'dismissedAt': dismissedAt?.toUtc(),
     };
   }
 }

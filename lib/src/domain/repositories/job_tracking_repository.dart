@@ -19,6 +19,11 @@ abstract interface class JobTrackingRepository {
     required bool applied,
   });
 
+  Future<Result<TrackedJobEntity>> setDismissed(
+    JobEntity job, {
+    required bool dismissed,
+  });
+
   Future<Result<TrackedJobEntity>> addCustomJob(
     AddCustomJobParamsEntity params,
   );

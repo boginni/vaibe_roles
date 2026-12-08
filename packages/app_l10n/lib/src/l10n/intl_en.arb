@@ -177,5 +177,10 @@
     "continue_without_an_account": "Continue without an account",
     "guest": "Guest",
     "create_an_account_to_keep_your_saved_jobs": "Create an account to keep your saved jobs and use them on your other devices",
-    "sign_out_of_guest_warning": "You're using a guest account. After signing out, the jobs you saved and applied to can't be recovered. Create an account first to keep them."
+    "sign_out_of_guest_warning": "You're using a guest account. After signing out, the jobs you saved and applied to can't be recovered. Create an account first to keep them.",
+    "not_a_fit": "Not a fit",
+    "show_in_feed_again": "Show in feed again",
+    "hidden_from_your_feed": "Hidden from your feed",
+    "undo": "Undo",
+    "show_hidden": "Show hidden"
 }

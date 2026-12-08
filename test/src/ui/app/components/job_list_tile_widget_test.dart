@@ -60,4 +60,33 @@ void main() {
       expect(taps, ['save', 'applied', 'open']);
     },
   );
+
+  testWidgets(
+    'given a job marked as not a fit '
+    'when the tile is shown with a dismiss action '
+    'then shows the label and calls the action',
+    (tester) async {
+      final taps = <String>[];
+
+      await tester.pumpWidget(
+        MaterialAppTesting(
+          builder: (context) => JobListTileWidget(
+            job: job,
+            tracked: TrackedJobEntity(job: job, dismissedAt: now),
+            now: now,
+            onTap: () {},
+            onToggleSaved: () {},
+            onToggleApplied: () {},
+            onToggleDismissed: () => taps.add('dismiss'),
+          ),
+        ),
+      );
+
+      expect(find.text('Not a fit'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.thumb_down));
+
+      expect(taps, ['dismiss']);
+    },
+  );
 }

@@ -1,36 +1,43 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-enum SignInModeEnum {
-  signIn,
-  createAccount,
-  upgradeGuest,
-}
-
-enum SignInFieldErrorEnum {
-  invalidEmail,
-  passwordTooShort,
-}
+import 'sign_in_field_error_enum.dart';
+import 'sign_in_mode_enum.dart';
 
 class SignInStore extends ChangeNotifier
-    implements ValueListenable<SignInStoreState> {
-  SignInStore({SignInModeEnum mode = SignInModeEnum.signIn})
-    : _state = SignInStoreState.editing(mode);
+    implements ValueListenable<SignInStore> {
+  SignInStore({SignInModeEnum mode = SignInModeEnum.signIn}) : _mode = mode;
 
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
-  SignInStoreState _state;
+  SignInModeEnum _mode;
+  Set<SignInFieldErrorEnum> _errors = const {};
+  bool _isSubmitting = false;
 
-  SignInStoreState get state => _state;
+  SignInModeEnum get mode => _mode;
 
-  set state(SignInStoreState value) {
-    _state = value;
+  Set<SignInFieldErrorEnum> get errors => _errors;
+
+  bool get isSubmitting => _isSubmitting;
+
+  set mode(SignInModeEnum value) {
+    _mode = value;
+    notifyListeners();
+  }
+
+  set errors(Set<SignInFieldErrorEnum> value) {
+    _errors = value;
+    notifyListeners();
+  }
+
+  set isSubmitting(bool value) {
+    _isSubmitting = value;
     notifyListeners();
   }
 
   @override
-  SignInStoreState get value => _state;
+  SignInStore get value => this;
 
   @override
   void dispose() {
@@ -38,29 +45,4 @@ class SignInStore extends ChangeNotifier
     passwordController.dispose();
     super.dispose();
   }
-}
-
-sealed class SignInStoreState {
-  const SignInStoreState(this.mode, {this.errors = const {}});
-
-  final SignInModeEnum mode;
-  final Set<SignInFieldErrorEnum> errors;
-
-  factory SignInStoreState.editing(
-    SignInModeEnum mode, {
-    Set<SignInFieldErrorEnum> errors,
-  }) = SignInStoreEditingState;
-
-  factory SignInStoreState.submitting(
-    SignInModeEnum mode, {
-    Set<SignInFieldErrorEnum> errors,
-  }) = SignInStoreSubmittingState;
-}
-
-class SignInStoreEditingState extends SignInStoreState {
-  const SignInStoreEditingState(super.mode, {super.errors});
-}
-
-class SignInStoreSubmittingState extends SignInStoreState {
-  const SignInStoreSubmittingState(super.mode, {super.errors});
 }

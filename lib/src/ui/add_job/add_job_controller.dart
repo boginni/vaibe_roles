@@ -4,6 +4,7 @@ import '../../domain/dto/entities/tracked_job_entity.dart';
 import '../../domain/dto/enums/custom_job_status_enum.dart';
 import '../../domain/dto/params/add_custom_job_params_entity.dart';
 import '../../domain/repositories/job_tracking_repository.dart';
+import 'add_job_field_enum.dart';
 import 'add_job_store.dart';
 
 class AddJobController {
@@ -16,15 +17,11 @@ class AddJobController {
   });
 
   void setStatus(CustomJobStatusEnum status) {
-    store.state = AddJobStoreState.editing(
-      store.state.form.copyWith(status: status),
-    );
+    store.status = status;
   }
 
   void setDate(DateTime date) {
-    store.state = AddJobStoreState.editing(
-      store.state.form.copyWith(date: date),
-    );
+    store.date = date;
   }
 
   bool validate() {
@@ -33,16 +30,13 @@ class AddJobController {
       if (store.companyController.text.trim().isEmpty) AddJobFieldEnum.company,
     };
 
-    store.state = AddJobStoreState.editing(
-      store.state.form.copyWith(missingFields: missingFields),
-    );
+    store.missingFields = missingFields;
 
     return missingFields.isEmpty;
   }
 
   Future<Result<TrackedJobEntity>> save() async {
-    final form = store.state.form;
-    store.state = AddJobStoreState.saving(form);
+    store.isSaving = true;
 
     final result = await trackingRepository.addCustomJob(
       AddCustomJobParamsEntity(
@@ -50,12 +44,12 @@ class AddJobController {
         company: store.companyController.text,
         url: store.urlController.text,
         location: store.locationController.text,
-        status: form.status,
-        date: form.date,
+        status: store.status,
+        date: store.date,
       ),
     );
 
-    store.state = AddJobStoreState.editing(form);
+    store.isSaving = false;
 
     return result;
   }

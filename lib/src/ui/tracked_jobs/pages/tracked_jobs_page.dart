@@ -10,6 +10,7 @@ import '../../app/components/job_list_tile_widget.dart';
 import '../../app/extensions/context_extensions.dart';
 import '../controllers/tracked_jobs_controller.dart';
 import '../controllers/tracked_jobs_store.dart';
+import '../controllers/tracked_jobs_tab_enum.dart';
 
 class TrackedJobsPage extends StatefulWidget {
   const TrackedJobsPage({
@@ -78,7 +79,7 @@ class _TrackedJobsPageState extends State<TrackedJobsPage> {
         valueListenable: store,
         builder: (context, state, child) {
           return switch (state) {
-            TrackedJobsStoreInitialState() ||
+            TrackedJobsStoreInitialState() => const SizedBox.shrink(),
             TrackedJobsStoreLoadingState() => const Center(
               child: CircularProgressIndicator(),
             ),
@@ -96,7 +97,8 @@ class _TrackedJobsPageState extends State<TrackedJobsPage> {
   }
 
   Widget _buildSuccess(TrackedJobsStoreSuccessState state) {
-    final jobs = state.visibleJobs;
+    final tab = store.tab;
+    final jobs = state.jobsIn(tab);
     final now = DateTime.now();
 
     return Column(
@@ -121,7 +123,7 @@ class _TrackedJobsPageState extends State<TrackedJobsPage> {
                 ),
               ),
             ],
-            selected: {state.tab},
+            selected: {tab},
             onSelectionChanged: (value) => controller.selectTab(value.first),
           ),
         ),
@@ -131,7 +133,7 @@ class _TrackedJobsPageState extends State<TrackedJobsPage> {
                   child: Padding(
                     padding: const EdgeInsets.all(32),
                     child: Text(
-                      switch (state.tab) {
+                      switch (tab) {
                         TrackedJobsTabEnum.saved =>
                           context.l10n.no_saved_jobs_yet,
                         TrackedJobsTabEnum.applied =>

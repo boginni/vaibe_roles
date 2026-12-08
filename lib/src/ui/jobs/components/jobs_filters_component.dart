@@ -76,6 +76,13 @@ class JobsFiltersComponent extends StatelessWidget {
                   filters.copyWith(hideSeen: value),
                 ),
               ),
+              FilterChip(
+                label: Text(context.l10n.show_hidden),
+                selected: filters.showDismissed,
+                onSelected: (value) => onChanged(
+                  filters.copyWith(showDismissed: value),
+                ),
+              ),
               for (final entry in sourcesWithJobs)
                 FilterChip(
                   avatar: FaviconImage(

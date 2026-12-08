@@ -1,0 +1,4 @@
+enum AddJobFieldEnum {
+  title,
+  company,
+}
