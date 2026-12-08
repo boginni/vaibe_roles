@@ -90,5 +90,10 @@
     "continue_without_an_account": "Continuar sem conta",
     "guest": "Convidado",
     "create_an_account_to_keep_your_saved_jobs": "Crie uma conta para manter suas vagas salvas e usá-las em outros dispositivos",
-    "sign_out_of_guest_warning": "Você está usando uma conta de convidado. Depois de sair, as vagas que você salvou e às quais se candidatou não poderão ser recuperadas. Crie uma conta antes para mantê-las."
+    "sign_out_of_guest_warning": "Você está usando uma conta de convidado. Depois de sair, as vagas que você salvou e às quais se candidatou não poderão ser recuperadas. Crie uma conta antes para mantê-las.",
+    "not_a_fit": "Não é pra mim",
+    "show_in_feed_again": "Mostrar no feed de novo",
+    "hidden_from_your_feed": "Oculta do seu feed",
+    "undo": "Desfazer",
+    "show_hidden": "Mostrar ocultas"
 }

@@ -8,6 +8,7 @@ export 'src/models/job_fields.dart';
 export 'src/models/radar_job.dart';
 export 'src/models/tracked_job_record.dart';
 export 'src/schedule/radar_run.dart';
+export 'src/schedule/run_trigger_enum.dart';
 export 'src/schedule/radar_state.dart';
 export 'src/schedule/radar_status.dart';
 export 'src/schedule/run_schedule.dart';

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app_dependencies.dart';
 import 'sign_in_controller.dart';
+import 'sign_in_mode_enum.dart';
 import 'sign_in_page.dart';
 import 'sign_in_store.dart';
 

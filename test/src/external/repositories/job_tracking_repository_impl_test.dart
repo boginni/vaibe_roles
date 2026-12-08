@@ -224,4 +224,23 @@ void main() {
       expect(cloud.records, isEmpty);
     },
   );
+
+  test(
+    'given a job '
+    'when marked as not a fit and then restored '
+    'then stores the date and removes the record once restored',
+    () async {
+      final dismissed = await repository.setDismissed(job, dismissed: true);
+
+      expect(dismissed.success.dismissedAt?.toUtc(), now);
+      expect(
+        (await repository.getTrackedJobs()).success[job.id]?.isDismissed,
+        isTrue,
+      );
+
+      await repository.setDismissed(job, dismissed: false);
+
+      expect((await repository.getTrackedJobs()).success, isEmpty);
+    },
+  );
 }

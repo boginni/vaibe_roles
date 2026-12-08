@@ -69,6 +69,19 @@ class JobTrackingRepositoryImpl implements JobTrackingRepository {
   }
 
   @override
+  Future<Result<TrackedJobEntity>> setDismissed(
+    JobEntity job, {
+    required bool dismissed,
+  }) {
+    return _update(
+      job,
+      (current) => current.copyWith(
+        dismissedAt: () => dismissed ? (current.dismissedAt ?? clock()) : null,
+      ),
+    );
+  }
+
+  @override
   Future<Result<TrackedJobEntity>> addCustomJob(
     AddCustomJobParamsEntity params,
   ) async {
@@ -144,6 +157,7 @@ class JobTrackingRepositoryImpl implements JobTrackingRepository {
       seenAt: record.seenAt?.toLocal(),
       savedAt: record.savedAt?.toLocal(),
       appliedAt: record.appliedAt?.toLocal(),
+      dismissedAt: record.dismissedAt?.toLocal(),
     );
   }
 
@@ -153,6 +167,7 @@ class JobTrackingRepositoryImpl implements JobTrackingRepository {
       seenAt: tracked.seenAt,
       savedAt: tracked.savedAt,
       appliedAt: tracked.appliedAt,
+      dismissedAt: tracked.dismissedAt,
     );
   }
 

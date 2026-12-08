@@ -8,6 +8,7 @@ class JobsFilters {
     this.keywordInTitleOnly = false,
     this.remoteOnly = false,
     this.hideSeen = false,
+    this.showDismissed = false,
     this.sources = const {},
   });
 
@@ -15,6 +16,7 @@ class JobsFilters {
   final bool keywordInTitleOnly;
   final bool remoteOnly;
   final bool hideSeen;
+  final bool showDismissed;
   final Set<JobSourceEnum> sources;
 
   bool get isEmpty =>
@@ -22,6 +24,7 @@ class JobsFilters {
       !keywordInTitleOnly &&
       !remoteOnly &&
       !hideSeen &&
+      !showDismissed &&
       sources.isEmpty;
 
   JobsFilters copyWith({
@@ -29,6 +32,7 @@ class JobsFilters {
     bool? keywordInTitleOnly,
     bool? remoteOnly,
     bool? hideSeen,
+    bool? showDismissed,
     Set<JobSourceEnum>? sources,
   }) {
     return JobsFilters(
@@ -36,11 +40,16 @@ class JobsFilters {
       keywordInTitleOnly: keywordInTitleOnly ?? this.keywordInTitleOnly,
       remoteOnly: remoteOnly ?? this.remoteOnly,
       hideSeen: hideSeen ?? this.hideSeen,
+      showDismissed: showDismissed ?? this.showDismissed,
       sources: sources ?? this.sources,
     );
   }
 
   bool matches(JobEntity job, TrackedJobEntity? tracked) {
+    if (!showDismissed && (tracked?.isDismissed ?? false)) {
+      return false;
+    }
+
     if (hideSeen && tracked != null && (tracked.isSeen || tracked.isApplied)) {
       return false;
     }

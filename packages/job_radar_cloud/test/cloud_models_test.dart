@@ -95,6 +95,7 @@ void main() {
           description: 'not stored',
         ),
         appliedAt: DateTime.utc(2026, 12, 3),
+        dismissedAt: DateTime.utc(2026, 12, 4),
       );
       final read = TrackedJobRecord.fromFields(
         FirestoreValue.decodeFields(
@@ -106,6 +107,7 @@ void main() {
       expect(read.job.description, isEmpty);
       expect(read.appliedAt, DateTime.utc(2026, 12, 3));
       expect(read.savedAt, isNull);
+      expect(read.dismissedAt, DateTime.utc(2026, 12, 4));
 
       final state = RadarState(
         isPaused: true,

@@ -5,7 +5,7 @@ import '../jobs/pages/jobs_page.dart';
 import '../strategies/pages/strategies_page.dart';
 import '../tracked_jobs/pages/tracked_jobs_page.dart';
 import 'controller/shell_controller.dart';
-import 'controller/shell_store.dart';
+import 'controller/shell_tab_enum.dart';
 
 class ShellPage extends StatelessWidget {
   const ShellPage({
@@ -19,10 +19,8 @@ class ShellPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
       valueListenable: controller.store,
-      builder: (context, state, child) {
-        final tab = switch (state) {
-          ShellStoreReadyState(:final tab) => tab,
-        };
+      builder: (context, store, child) {
+        final tab = store.tab;
 
         return Scaffold(
           body: IndexedStack(

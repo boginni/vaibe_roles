@@ -1,9 +1,4 @@
-enum RunTriggerEnum {
-  startup,
-  regular,
-  random,
-  manual,
-}
+import 'run_trigger_enum.dart';
 
 class RadarRun {
   const RadarRun({

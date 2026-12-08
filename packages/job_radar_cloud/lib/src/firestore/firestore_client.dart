@@ -30,17 +30,19 @@ class FirestoreClient {
     this._dio, {
     required this.projectId,
     required this.tokenProvider,
-    String? emulatorHost,
-  }) : _root = emulatorHost == null || emulatorHost.isEmpty
-           ? 'https://firestore.googleapis.com/v1'
-           : 'http://$emulatorHost/v1';
+    this.emulatorHost,
+  });
 
   static const maxWritesPerCommit = 500;
 
   final Dio _dio;
   final String projectId;
   final Future<String?> Function() tokenProvider;
-  final String _root;
+  final String? emulatorHost;
+
+  String get _root => emulatorHost == null || emulatorHost!.isEmpty
+      ? 'https://firestore.googleapis.com/v1'
+      : 'http://$emulatorHost/v1';
 
   String get _database => 'projects/$projectId/databases/(default)';
 

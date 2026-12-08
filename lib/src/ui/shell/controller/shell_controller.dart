@@ -5,6 +5,7 @@ import '../../jobs/controllers/jobs_controller.dart';
 import '../../strategies/controllers/strategies_controller.dart';
 import '../../tracked_jobs/controllers/tracked_jobs_controller.dart';
 import 'shell_store.dart';
+import 'shell_tab_enum.dart';
 
 class ShellController {
   final ShellStore store;
@@ -22,7 +23,7 @@ class ShellController {
   });
 
   void selectTab(ShellTabEnum tab) {
-    store.state = ShellStoreState.ready(tab);
+    store.tab = tab;
 
     switch (tab) {
       case ShellTabEnum.jobs:

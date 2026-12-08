@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'radar_run.dart';
 import 'radar_state.dart';
+import 'run_trigger_enum.dart';
 
 class RunSchedule {
   const RunSchedule({

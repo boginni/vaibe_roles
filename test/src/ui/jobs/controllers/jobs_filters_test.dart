@@ -95,4 +95,23 @@ void main() {
       );
     },
   );
+
+  test(
+    'given a job marked as not a fit '
+    'when matches is called '
+    'then hides it unless hidden jobs are shown',
+    () {
+      final dismissed = TrackedJobEntity(
+        job: titleMatch,
+        dismissedAt: DateTime(2026, 12, 6),
+      );
+
+      expect(const JobsFilters().matches(titleMatch, dismissed), isFalse);
+      expect(
+        const JobsFilters(showDismissed: true).matches(titleMatch, dismissed),
+        isTrue,
+      );
+      expect(const JobsFilters(showDismissed: true).isEmpty, isFalse);
+    },
+  );
 }

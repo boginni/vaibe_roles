@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../domain/dto/enums/custom_job_status_enum.dart';
 import '../app/extensions/context_extensions.dart';
 import 'add_job_controller.dart';
+import 'add_job_field_enum.dart';
 import 'add_job_store.dart';
 
 class AddJobPage extends StatefulWidget {
@@ -30,8 +31,8 @@ class _AddJobPageState extends State<AddJobPage> {
     super.dispose();
   }
 
-  String? _requiredError(AddJobForm form, AddJobFieldEnum field) {
-    return form.missingFields.contains(field) ? context.l10n.required : null;
+  String? _requiredError(AddJobStore store, AddJobFieldEnum field) {
+    return store.missingFields.contains(field) ? context.l10n.required : null;
   }
 
   Future<void> onPickDate(DateTime current) async {
@@ -65,7 +66,7 @@ class _AddJobPageState extends State<AddJobPage> {
       result.failure.throwError();
     }
 
-    context.pop(store.state.form.status);
+    context.pop(store.status);
   }
 
   @override
@@ -76,12 +77,10 @@ class _AddJobPageState extends State<AddJobPage> {
       ),
       body: ValueListenableBuilder(
         valueListenable: store,
-        builder: (context, state, child) {
-          final form = state.form;
-          final isSaving = state is AddJobStoreSavingState;
+        builder: (context, store, child) {
           final date = MaterialLocalizations.of(
             context,
-          ).formatMediumDate(form.date);
+          ).formatMediumDate(store.date);
 
           return ListView(
             padding: const EdgeInsets.all(16),
@@ -92,7 +91,7 @@ class _AddJobPageState extends State<AddJobPage> {
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(
                   labelText: '${context.l10n.job_title} *',
-                  errorText: _requiredError(form, AddJobFieldEnum.title),
+                  errorText: _requiredError(store, AddJobFieldEnum.title),
                 ),
               ),
               const SizedBox(height: 12),
@@ -101,7 +100,7 @@ class _AddJobPageState extends State<AddJobPage> {
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(
                   labelText: '${context.l10n.company} *',
-                  errorText: _requiredError(form, AddJobFieldEnum.company),
+                  errorText: _requiredError(store, AddJobFieldEnum.company),
                 ),
               ),
               const SizedBox(height: 12),
@@ -136,7 +135,7 @@ class _AddJobPageState extends State<AddJobPage> {
                     label: Text(context.l10n.saved),
                   ),
                 ],
-                selected: {form.status},
+                selected: {store.status},
                 onSelectionChanged: (value) =>
                     controller.setStatus(value.first),
               ),
@@ -145,7 +144,7 @@ class _AddJobPageState extends State<AddJobPage> {
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.event),
                 title: Text(
-                  switch (form.status) {
+                  switch (store.status) {
                     CustomJobStatusEnum.applied => context.l10n.applied_on_x(
                       date,
                     ),
@@ -156,13 +155,13 @@ class _AddJobPageState extends State<AddJobPage> {
                   style: context.textTheme.bodyLarge,
                 ),
                 trailing: TextButton(
-                  onPressed: () => onPickDate(form.date),
+                  onPressed: () => onPickDate(store.date),
                   child: Text(context.l10n.change_date),
                 ),
               ),
               const SizedBox(height: 24),
               FilledButton.icon(
-                onPressed: isSaving ? null : onSave,
+                onPressed: store.isSaving ? null : onSave,
                 icon: const Icon(Icons.check),
                 label: Text(context.l10n.save),
               ),

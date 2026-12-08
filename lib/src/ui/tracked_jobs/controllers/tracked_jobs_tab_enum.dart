@@ -1,0 +1,4 @@
+enum TrackedJobsTabEnum {
+  saved,
+  applied,
+}

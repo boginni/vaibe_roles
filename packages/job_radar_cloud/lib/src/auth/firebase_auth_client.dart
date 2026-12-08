@@ -7,18 +7,22 @@ class FirebaseAuthClient {
   FirebaseAuthClient(
     this._dio, {
     required this.apiKey,
-    String? emulatorHost,
-  }) : _identityRoot = emulatorHost == null || emulatorHost.isEmpty
-           ? 'https://identitytoolkit.googleapis.com/v1'
-           : 'http://$emulatorHost/identitytoolkit.googleapis.com/v1',
-       _tokenRoot = emulatorHost == null || emulatorHost.isEmpty
-           ? 'https://securetoken.googleapis.com/v1'
-           : 'http://$emulatorHost/securetoken.googleapis.com/v1';
+    this.emulatorHost,
+  });
 
   final Dio _dio;
   final String apiKey;
-  final String _identityRoot;
-  final String _tokenRoot;
+  final String? emulatorHost;
+
+  bool get _usesEmulator => emulatorHost != null && emulatorHost!.isNotEmpty;
+
+  String get _identityRoot => _usesEmulator
+      ? 'http://$emulatorHost/identitytoolkit.googleapis.com/v1'
+      : 'https://identitytoolkit.googleapis.com/v1';
+
+  String get _tokenRoot => _usesEmulator
+      ? 'http://$emulatorHost/securetoken.googleapis.com/v1'
+      : 'https://securetoken.googleapis.com/v1';
 
   Future<AuthSession> signUp(String email, String password) {
     return _passwordRequest('accounts:signUp', email, password);

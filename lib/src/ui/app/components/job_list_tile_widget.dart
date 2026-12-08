@@ -15,6 +15,7 @@ class JobListTileWidget extends StatelessWidget {
     required this.onTap,
     required this.onToggleSaved,
     required this.onToggleApplied,
+    this.onToggleDismissed,
   });
 
   final JobEntity job;
@@ -23,6 +24,7 @@ class JobListTileWidget extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onToggleSaved;
   final VoidCallback onToggleApplied;
+  final VoidCallback? onToggleDismissed;
 
   String _sourceLabel(BuildContext context) {
     if (job.source != JobSourceEnum.manual) {
@@ -46,6 +48,7 @@ class JobListTileWidget extends StatelessWidget {
     final isSeen = tracked?.isSeen ?? false;
     final isSaved = tracked?.isSaved ?? false;
     final appliedAt = tracked?.appliedAt;
+    final isDismissed = tracked?.isDismissed ?? false;
     final mutedColor = context.colorScheme.onSurfaceVariant;
 
     return Card(
@@ -132,6 +135,11 @@ class JobListTileWidget extends StatelessWidget {
                             icon: Icons.visibility_outlined,
                             text: context.l10n.seen,
                           ),
+                        if (isDismissed)
+                          _InfoLabel(
+                            icon: Icons.thumb_down_outlined,
+                            text: context.l10n.not_a_fit,
+                          ),
                         if (appliedAt != null)
                           _InfoLabel(
                             icon: Icons.task_alt,
@@ -145,6 +153,16 @@ class JobListTileWidget extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (onToggleDismissed case final onToggleDismissed?)
+                    IconButton(
+                      tooltip: isDismissed
+                          ? context.l10n.show_in_feed_again
+                          : context.l10n.not_a_fit,
+                      isSelected: isDismissed,
+                      icon: const Icon(Icons.thumb_down_outlined),
+                      selectedIcon: const Icon(Icons.thumb_down),
+                      onPressed: onToggleDismissed,
+                    ),
                   IconButton(
                     tooltip: appliedAt != null
                         ? context.l10n.unmark_as_applied

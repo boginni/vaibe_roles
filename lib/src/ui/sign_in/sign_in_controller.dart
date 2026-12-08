@@ -2,6 +2,8 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 
 import '../../domain/dto/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
+import 'sign_in_field_error_enum.dart';
+import 'sign_in_mode_enum.dart';
 import 'sign_in_store.dart';
 
 class SignInController {
@@ -16,11 +18,12 @@ class SignInController {
   String get email => store.emailController.text.trim();
 
   void toggleMode() {
-    store.state = SignInStoreState.editing(switch (store.state.mode) {
+    store.mode = switch (store.mode) {
       SignInModeEnum.signIn => SignInModeEnum.createAccount,
       SignInModeEnum.createAccount => SignInModeEnum.signIn,
       SignInModeEnum.upgradeGuest => SignInModeEnum.upgradeGuest,
-    });
+    };
+    store.errors = const {};
   }
 
   bool validate() {
@@ -41,15 +44,15 @@ class SignInController {
       email.contains('@') && email.contains('.');
 
   bool _setErrors(Set<SignInFieldErrorEnum> errors) {
-    store.state = SignInStoreState.editing(store.state.mode, errors: errors);
+    store.errors = errors;
 
     return errors.isEmpty;
   }
 
   Future<Result<UserEntity>> submit() async {
-    final mode = store.state.mode;
+    final mode = store.mode;
     final password = store.passwordController.text;
-    store.state = SignInStoreState.submitting(mode);
+    store.isSubmitting = true;
 
     final result = await switch (mode) {
       SignInModeEnum.signIn => authRepository.signIn(email, password),
@@ -60,29 +63,27 @@ class SignInController {
       ),
     };
 
-    store.state = SignInStoreState.editing(mode);
+    store.isSubmitting = false;
 
     return result;
   }
 
   Future<Result<UserEntity>> continueAsGuest() async {
-    final mode = store.state.mode;
-    store.state = SignInStoreState.submitting(mode);
+    store.isSubmitting = true;
 
     final result = await authRepository.continueAsGuest();
 
-    store.state = SignInStoreState.editing(mode);
+    store.isSubmitting = false;
 
     return result;
   }
 
   Future<Result<void>> sendPasswordReset() async {
-    final mode = store.state.mode;
-    store.state = SignInStoreState.submitting(mode);
+    store.isSubmitting = true;
 
     final result = await authRepository.sendPasswordReset(email);
 
-    store.state = SignInStoreState.editing(mode);
+    store.isSubmitting = false;
 
     return result;
   }

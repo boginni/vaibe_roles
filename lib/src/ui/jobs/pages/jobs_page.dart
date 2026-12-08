@@ -63,6 +63,32 @@ class _JobsPageState extends State<JobsPage> {
     await _handle(controller.toggleApplied(job), context.l10n.unknown_error);
   }
 
+  Future<void> onToggleDismissed(
+    JobEntity job, {
+    required bool wasDismissed,
+  }) async {
+    await _handle(controller.toggleDismissed(job), context.l10n.unknown_error);
+
+    if (wasDismissed || !mounted) {
+      return;
+    }
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.hidden_from_your_feed),
+          action: SnackBarAction(
+            label: context.l10n.undo,
+            onPressed: () => _handle(
+              controller.toggleDismissed(job),
+              context.l10n.unknown_error,
+            ),
+          ),
+        ),
+      );
+  }
+
   Future<void> _handle(Future<Result<void>> action, String message) async {
     final result = await action;
 
@@ -214,7 +240,8 @@ class _JobsPageState extends State<JobsPage> {
         valueListenable: store,
         builder: (context, state, child) {
           return switch (state) {
-            JobsStoreInitialState() || JobsStoreLoadingState() => const Center(
+            JobsStoreInitialState() => const SizedBox.shrink(),
+            JobsStoreLoadingState() => const Center(
               child: CircularProgressIndicator(),
             ),
             JobsStoreFailureState() => JobsMessageComponent(
@@ -231,7 +258,8 @@ class _JobsPageState extends State<JobsPage> {
   }
 
   Widget _buildSuccess(JobsStoreSuccessState state) {
-    final jobs = state.visibleJobs;
+    final filters = store.filters;
+    final jobs = state.visibleJobs(filters);
     final now = DateTime.now();
 
     return RefreshIndicator(
@@ -254,7 +282,7 @@ class _JobsPageState extends State<JobsPage> {
           ),
           SliverToBoxAdapter(
             child: JobsFiltersComponent(
-              filters: state.filters,
+              filters: filters,
               jobCountBySource: state.result.jobCountBySource,
               searchController: store.searchController,
               onChanged: controller.updateFilters,
@@ -273,7 +301,7 @@ class _JobsPageState extends State<JobsPage> {
               child: JobsMessageComponent(
                 icon: Icons.search_off,
                 message: context.l10n.no_jobs_match_your_filters,
-                actionLabel: state.filters.isEmpty
+                actionLabel: filters.isEmpty
                     ? null
                     : context.l10n.clear_filters,
                 onAction: controller.clearFilters,
@@ -291,6 +319,10 @@ class _JobsPageState extends State<JobsPage> {
                   now: now,
                   onTap: () => onTapJob(job),
                   onToggleSaved: () => onToggleSaved(job),
+                  onToggleDismissed: () => onToggleDismissed(
+                    job,
+                    wasDismissed: state.tracked[job.id]?.isDismissed ?? false,
+                  ),
                   onToggleApplied: () => onToggleApplied(job),
                 );
               },

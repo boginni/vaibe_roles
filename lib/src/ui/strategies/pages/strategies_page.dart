@@ -92,7 +92,7 @@ class _StrategiesPageState extends State<StrategiesPage> {
         valueListenable: store,
         builder: (context, state, child) {
           return switch (state) {
-            StrategiesStoreInitialState() ||
+            StrategiesStoreInitialState() => const SizedBox.shrink(),
             StrategiesStoreLoadingState() => const Center(
               child: CircularProgressIndicator(),
             ),

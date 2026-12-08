@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app_template/src/domain/dto/entities/user_entity.dart';
 import 'package:app_template/src/domain/repositories/auth_repository.dart';
 import 'package:app_template/src/ui/sign_in/sign_in_controller.dart';
+import 'package:app_template/src/ui/sign_in/sign_in_mode_enum.dart';
 import 'package:app_template/src/ui/sign_in/sign_in_page.dart';
 import 'package:app_template/src/ui/sign_in/sign_in_store.dart';
 import 'package:error_handler_with_result/error_handler_with_result.dart';

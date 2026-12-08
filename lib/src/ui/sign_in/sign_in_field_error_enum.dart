@@ -1,0 +1,4 @@
+enum SignInFieldErrorEnum {
+  invalidEmail,
+  passwordTooShort,
+}
