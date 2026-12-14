@@ -18,7 +18,7 @@ class RadarStatusController {
 
   Future<void> load() async {
     final (userResult, statusResult) = await (
-      authRepository.currentUser(),
+      authRepository.requireUser(),
       radarRepository.getStatus(),
     ).wait;
 
@@ -29,15 +29,10 @@ class RadarStatusController {
       }
     }
 
-    final user = userResult.success;
-
-    if (user == null) {
-      final failure = SignedOutFailure(StackTrace.current);
-      store.state = RadarStatusStoreState.failure(failure);
-      failure.throwError();
-    }
-
-    store.state = RadarStatusStoreState.success(statusResult.success, user);
+    store.state = RadarStatusStoreState.success(
+      statusResult.success,
+      userResult.success,
+    );
   }
 
   Future<Result<void>> pause() =>
@@ -47,8 +42,6 @@ class RadarStatusController {
       _apply(radarRepository.setPaused(paused: false));
 
   Future<Result<void>> checkNow() => _apply(radarRepository.requestCheck());
-
-  Future<Result<void>> signOut() => authRepository.signOut();
 
   Future<Result<void>> _apply(Future<Result<RadarStatus>> request) async {
     final result = await request;

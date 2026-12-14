@@ -1,0 +1,11 @@
+body { font: 14px/1.4 system-ui, sans-serif; margin: 0; padding: 16px; color-scheme: light dark; }
+.popup { width: 300px; }
+.options { max-width: 480px; margin: 24px auto; }
+h1 { font-size: 16px; margin: 0 0 8px; }
+p { margin: 0 0 8px; }
+ul { margin: 4px 0 12px; padding-left: 20px; max-height: 180px; overflow-y: auto; }
+button { display: block; width: 100%; margin-top: 8px; padding: 8px 12px; border: 1px solid #8886; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; overflow-wrap: anywhere; }
+button.main { background: #0b63b5; border-color: #0b63b5; color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+[hidden] { display: none; }
+#result:not(:empty) { margin-top: 12px; }

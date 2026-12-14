@@ -1,9 +1,11 @@
+import 'dart:ui' show AppExitResponse;
+
 import 'package:flutter/material.dart';
 import 'package:app_design_system/app_design_system.dart';
 import 'package:app_l10n/app_l10n.dart';
 
-import 'app_dependencies.dart';
 import 'controllers/app_controller.dart';
+import 'extensions/appearance_settings_extensions.dart';
 import 'material_theme.dart';
 
 class AppWidget extends StatefulWidget {
@@ -21,18 +23,28 @@ class AppWidget extends StatefulWidget {
 class _AppWidgetState extends State<AppWidget> {
   final theme = const MaterialTheme();
 
+  late final AppLifecycleListener lifecycle;
+
   @override
   void initState() {
     super.initState();
-    AppDependencies.registerSingleton(widget.controller);
-    WidgetsBinding.instance.addPostFrameCallback(
-      (timeStamp) {
-        init();
-      },
+    lifecycle = AppLifecycleListener(
+      onHide: widget.controller.saveSettings,
+      onExitRequested: onExitRequested,
     );
   }
 
-  void init() {}
+  Future<AppExitResponse> onExitRequested() async {
+    await widget.controller.saveSettings();
+
+    return AppExitResponse.exit;
+  }
+
+  @override
+  void dispose() {
+    lifecycle.dispose();
+    super.dispose();
+  }
 
   ThemeData get lightTheme => theme.getTheme(
     ThemeData.light(useMaterial3: true),
@@ -44,15 +56,17 @@ class _AppWidgetState extends State<AppWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: widget.controller.store,
-      builder: (context, value, child) {
+    final settings = widget.controller.settings;
+
+    return StreamBuilder(
+      stream: settings.changes,
+      builder: (context, snapshot) {
         return MaterialApp.router(
           onGenerateTitle: (context) => context.l10n.app_title,
-          locale: value.locale,
+          locale: settings.locale,
           theme: lightTheme,
           darkTheme: darkTheme,
-          themeMode: value.themeMode,
+          themeMode: settings.themeMode,
           supportedLocales: AppL10n.supportedLocales,
           localizationsDelegates: AppL10n.localizationsDelegates,
           routerConfig: widget.controller.appRoutes.routes,

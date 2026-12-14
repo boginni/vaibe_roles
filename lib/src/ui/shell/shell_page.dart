@@ -2,6 +2,7 @@ import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../jobs/pages/jobs_page.dart';
+import '../settings/pages/settings_page.dart';
 import '../strategies/pages/strategies_page.dart';
 import '../tracked_jobs/pages/tracked_jobs_page.dart';
 import 'controller/shell_controller.dart';
@@ -29,6 +30,10 @@ class ShellPage extends StatelessWidget {
               JobsPage(controller: controller.jobsController),
               TrackedJobsPage(controller: controller.trackedJobsController),
               StrategiesPage(controller: controller.strategiesController),
+              SettingsPage(
+                controller: controller.settingsController,
+                isTab: true,
+              ),
             ],
           ),
           bottomNavigationBar: NavigationBar(
@@ -51,6 +56,11 @@ class ShellPage extends StatelessWidget {
                 icon: const Icon(Icons.explore_outlined),
                 selectedIcon: const Icon(Icons.explore),
                 label: context.l10n.strategies,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.account_circle_outlined),
+                selectedIcon: const Icon(Icons.account_circle),
+                label: context.l10n.account,
               ),
             ],
           ),

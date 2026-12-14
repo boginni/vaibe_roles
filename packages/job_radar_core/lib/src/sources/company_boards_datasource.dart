@@ -8,6 +8,7 @@ import '../params/search_jobs_params_entity.dart';
 import '../models/ashby_job_model.dart';
 import '../models/greenhouse_job_model.dart';
 import '../models/lever_job_model.dart';
+import '../models/recruitee_job_model.dart';
 import 'job_source_datasource.dart';
 
 class CompanyBoardsDatasource extends JobSourceDatasource {
@@ -93,6 +94,21 @@ class CompanyBoardsDatasource extends JobSourceDatasource {
             .whereType<Map<String, dynamic>>()
             .map(
               (json) => AshbyJobModel.fromJson(
+                json,
+                companyName: board.companyName,
+              ),
+            )
+            .toList();
+      case CompanyBoardProviderEnum.recruitee:
+        final response = await dio.get<Map<String, dynamic>>(
+          'https://${board.slug}.recruitee.com/api/offers/',
+        );
+        final jobs = response.data?['offers'] as List? ?? const [];
+
+        return jobs
+            .whereType<Map<String, dynamic>>()
+            .map(
+              (json) => RecruiteeJobModel.fromJson(
                 json,
                 companyName: board.companyName,
               ),

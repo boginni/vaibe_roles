@@ -71,10 +71,6 @@ class JobsController {
 
   Future<Result<void>> checkNow() => radarStatusController.checkNow();
 
-  Future<Result<void>> signOut() async {
-    return radarStatusController.signOut();
-  }
-
   void updateFilters(JobsFilters filters) {
     store.filters = filters;
   }

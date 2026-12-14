@@ -1,10 +1,11 @@
-export 'src/auth/auth_session.dart';
-export 'src/auth/firebase_auth_client.dart';
 export 'src/cloud_failures.dart';
 export 'src/firestore/firestore_client.dart';
 export 'src/firestore/firestore_value.dart';
+export 'src/models/candidate_profile.dart';
 export 'src/models/cloud_paths.dart';
 export 'src/models/job_fields.dart';
+export 'src/models/profile_answer.dart';
+export 'src/models/profile_field_enum.dart';
 export 'src/models/radar_job.dart';
 export 'src/models/tracked_job_record.dart';
 export 'src/schedule/radar_run.dart';

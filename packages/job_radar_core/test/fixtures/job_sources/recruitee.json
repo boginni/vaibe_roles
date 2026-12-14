@@ -1,0 +1,60 @@
+{
+  "offers": [
+    {
+      "id": 2729849,
+      "title": "Senior Flutter Developer",
+      "company_name": "Somnio Software",
+      "department": "Tecnología",
+      "location": "Remote job",
+      "locations": [
+        {
+          "id": 198696,
+          "name": "Montevideo",
+          "state": "Montevideo",
+          "country": "Uruguay",
+          "city": "Montevideo",
+          "translations": {
+            "en": {
+              "name": "Montevideo",
+              "city": "Montevideo",
+              "postal_code": null,
+              "street": null,
+              "note": null
+            }
+          },
+          "country_code": "UY",
+          "state_code": "MO",
+          "postal_code": null,
+          "street": null,
+          "note": null
+        },
+        {
+          "id": 201452,
+          "name": "Uruguay",
+          "state": "Montevideo",
+          "country": "Uruguay",
+          "city": "Montevideo",
+          "translations": {
+            "en": {
+              "name": "Uruguay",
+              "city": "Montevideo",
+              "postal_code": null,
+              "street": null,
+              "note": null
+            }
+          },
+          "country_code": "UY",
+          "state_code": "MO",
+          "postal_code": null,
+          "street": null,
+          "note": null
+        }
+      ],
+      "remote": true,
+      "careers_url": "https://somniosoftware.recruitee.com/o/senior-flutter-developer-1",
+      "published_at": "2026-09-01 16:10:42 UTC",
+      "description": "<p style=\"text-align:start;\"><span style=\"color:#121317\">As a Flutter Developer at </span><strong><span style=\"color:#121317\">Somnio Software</span></strong><span style=\"color:#121317\">, you'll be the",
+      "requirements": "<p>Flutter and Dart</p>"
+    }
+  ]
+}

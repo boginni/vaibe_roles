@@ -39,6 +39,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Personal data for application forms: only its owner, never the radar owner.
+    match /users/{uid}/profile/{document} {
+      allow read, write: if signedIn() && request.auth.uid == uid
+        && document == 'main';
+    }
+
     match /users/{uid}/tracked/{jobId} {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }

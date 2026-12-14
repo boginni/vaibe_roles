@@ -1,5 +1,5 @@
 name: job_radar_cloud
-description: "Firestore and Firebase Auth over REST (pure Dart, every platform), the radar document mappings and the run schedule rules."
+description: "Firestore over REST (pure Dart, every platform), the radar document mappings and the run schedule rules."
 version: 0.1.0
 publish_to: 'none'
 
@@ -11,7 +11,7 @@ environment:
 dependencies:
   dio: ^5.4.1
   error_handler_with_result:
-    path: ../error_handler_with_result
+    path: ../../../feature_support_lib/packages/error_handler_with_result
   job_radar_core:
     path: ../job_radar_core
 

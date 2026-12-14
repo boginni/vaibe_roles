@@ -85,6 +85,38 @@ void main() {
   );
 
   test(
+    'given a source that lists only its newest jobs '
+    'when a job falls out of that list '
+    'then it stays open until it is too old',
+    () async {
+      const source = JobSourceEnum.jobdata;
+      final day1 = DateTime.utc(2026, 12, 1);
+
+      Future<bool> isActiveOn(DateTime now) async {
+        await store.saveResult(
+          [],
+          answeredSources: {source},
+          newestOnlySources: {source},
+          now: now,
+        );
+        final document = await firestore.get(CloudPaths.job('jobdata:a'));
+
+        return RadarJob.fromFields(document!.data).isActive;
+      }
+
+      await store.saveResult(
+        [job('jobdata:a', source: source)],
+        answeredSources: {source},
+        newestOnlySources: {source},
+        now: day1,
+      );
+
+      expect(await isActiveOn(day1.add(const Duration(days: 20))), isTrue);
+      expect(await isActiveOn(day1.add(const Duration(days: 31))), isFalse);
+    },
+  );
+
+  test(
     'given the owner paused the radar '
     'when the collector saves its schedule and last run '
     'then the pause stays as the owner left it',

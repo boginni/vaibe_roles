@@ -79,7 +79,26 @@ class JobSearchService {
     );
   }
 
+  // Flutter Entertainment (FanDuel, Betfair…) is a betting company that
+  // names itself in every posting of its brands.
+  static final _bettingCompany = RegExp(
+    r'(?<![a-z0-9])flutter\s+(entertainment|uki|uk\s*&|international)',
+    caseSensitive: false,
+  );
+  static final _developerTitle = RegExp(
+    '(?<![a-z0-9])(flutter (developer|engineer)|dart)(?![a-z0-9])',
+    caseSensitive: false,
+  );
+
   JobRelevanceEnum? _relevanceOf(JobEntity job, List<RegExp> patterns) {
+    final isBettingCompany =
+        _bettingCompany.hasMatch('${job.title} ${job.description}') &&
+        !_developerTitle.hasMatch(job.title);
+
+    if (isBettingCompany) {
+      return null;
+    }
+
     if (patterns.any((pattern) => pattern.hasMatch(job.title))) {
       return JobRelevanceEnum.keywordInTitle;
     }

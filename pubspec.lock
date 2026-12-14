@@ -177,6 +177,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.2"
+  error_handler_with_result:
+    dependency: "direct main"
+    description:
+      path: "../feature_support_lib/packages/error_handler_with_result"
+      relative: true
+    source: path
+    version: "1.0.0"
   fake_async:
     dependency: transitive
     description:
@@ -185,6 +192,27 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.3.3"
+  feature_auth:
+    dependency: "direct main"
+    description:
+      path: "../feature_lib/packages/feature_auth"
+      relative: true
+    source: path
+    version: "0.1.0"
+  feature_settings:
+    dependency: "direct main"
+    description:
+      path: "../feature_lib/packages/feature_settings"
+      relative: true
+    source: path
+    version: "0.1.0"
+  feature_settings_components:
+    dependency: "direct main"
+    description:
+      path: "../feature_lib/packages/feature_settings_components"
+      relative: true
+    source: path
+    version: "0.1.0"
   ffi:
     dependency: transitive
     description:
@@ -201,6 +229,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.0.1"
+  firebase_auth_adapter:
+    dependency: "direct main"
+    description:
+      path: "../feature_lib/packages/firebase_auth_adapter"
+      relative: true
+    source: path
+    version: "0.1.0"
   fixnum:
     dependency: transitive
     description:

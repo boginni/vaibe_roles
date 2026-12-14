@@ -9,6 +9,7 @@ enum JobSourceEnum {
   getOnBoard('Get on Board', 'https://www.getonbrd.com'),
   hackerNews('Hacker News: Who is hiring?', 'https://news.ycombinator.com'),
   githubVagas('GitHub vagas (BR)', 'https://github.com/frontendbr/vagas'),
+  jobdata('jobdata API', 'https://jobdataapi.com'),
   companyBoards('Company career pages', 'https://boards.greenhouse.io'),
   manual('Added manually', '');
 

@@ -6,6 +6,8 @@ import '../jobs/controllers/jobs_controller.dart';
 import '../jobs/controllers/jobs_store.dart';
 import '../jobs/controllers/radar_status_controller.dart';
 import '../jobs/controllers/radar_status_store.dart';
+import '../settings/controllers/settings_controller.dart';
+import '../settings/controllers/settings_store.dart';
 import '../strategies/controllers/strategies_controller.dart';
 import '../strategies/controllers/strategies_store.dart';
 import '../tracked_jobs/controllers/tracked_jobs_controller.dart';
@@ -44,6 +46,7 @@ class ShellRoute extends AppRoute {
   late final radarStatusStore = RadarStatusStore();
   late final strategiesStore = StrategiesStore();
   late final trackedJobsStore = TrackedJobsStore();
+  late final settingsStore = SettingsStore();
 
   late final shellController = ShellController(
     appController: AppDependencies.get(),
@@ -68,6 +71,11 @@ class ShellRoute extends AppRoute {
       AppDependencies.get(),
       AppDependencies.get(),
       store: strategiesStore,
+    ),
+    settingsController: SettingsController(
+      AppDependencies.get(),
+      AppDependencies.get(),
+      store: settingsStore,
     ),
   );
 

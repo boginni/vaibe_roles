@@ -62,6 +62,7 @@ class FakeStore implements CloudJobStore {
     List<JobEntity> jobs, {
     required Set<JobSourceEnum> answeredSources,
     required DateTime now,
+    Set<JobSourceEnum> newestOnlySources = const {},
   }) async {
     saved.add(jobs);
     answered = answeredSources;

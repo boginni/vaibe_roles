@@ -1,0 +1,31 @@
+{
+  "count": 1,
+  "results": [
+    {
+      "id": 64755252,
+      "ext_id": "68a8aa3c-3e62-4d6c-88cd-54b278a92fbd",
+      "company": {
+        "id": 52749,
+        "name": "Remedy Product Studio",
+        "logo": "https://jobdataapi.com/media/company/logo/25/04/logo_img_nPx1BwB.png"
+      },
+      "title": "Mobile Engineer (Flutter)",
+      "location": "Poland",
+      "types": [
+        {
+          "id": 1,
+          "name": "Full Time"
+        }
+      ],
+      "has_remote": true,
+      "published": "2026-12-11T04:57:20Z",
+      "description": "<div><b>Who we are</b></div><div><br/></div><div>Product Strategy. Technology Execution. Launch. Investment.</div><div><br/></div><div>Remedy Product Studio is a rapidly scaling technology company spe",
+      "experience_level": "MI",
+      "application_url": "https://jobs.lever.co/remedyproductstudio/68a8aa3c-3e62-4d6c-88cd-54b278a92fbd",
+      "language": "en",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": "PLN"
+    }
+  ]
+}

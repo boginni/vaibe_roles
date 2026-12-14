@@ -129,6 +129,7 @@ void main() {
 
       expect(job.id, 'remotar:174878');
       expect(job.title, 'Desenvolvedor Mobile Flutter Pleno');
+      expect(job.company, 'Digisystem');
       expect(job.url, startsWith('https://jobs.recrutei.com.br/digisystem/'));
       expect(job.isRemote, isTrue);
       expect(job.tags, contains('😎 Pleno'));
@@ -248,6 +249,44 @@ void main() {
       expect(job.isRemote, isTrue);
       expect(job.tags, ['Operations', 'FullTime']);
       expect(job.description, isNotEmpty);
+    },
+  );
+
+  test(
+    'given a Recruitee payload '
+    'when parsed '
+    'then reads the places, public url and publication date',
+    () {
+      final json = readJsonFixture('recruitee.json')['offers'][0];
+
+      final job = RecruiteeJobModel.fromJson(
+        json,
+        companyName: 'Somnio Software',
+      );
+
+      expect(job.title, 'Senior Flutter Developer');
+      expect(job.location, 'Montevideo, Uruguay');
+      expect(job.url, startsWith('https://somniosoftware.recruitee.com/o/'));
+      expect(job.publishedAt?.isUtc, isTrue);
+      expect(job.description, contains('Flutter and Dart'));
+    },
+  );
+
+  test(
+    'given a jobdata payload '
+    'when parsed '
+    'then reads the company, its logo and the original url',
+    () {
+      final json = readJsonFixture('jobdata.json')['results'][0];
+
+      final job = JobdataJobModel.fromJson(json);
+
+      expect(job.title, 'Mobile Engineer (Flutter)');
+      expect(job.company, 'Remedy Product Studio');
+      expect(job.url, startsWith('https://jobs.lever.co/remedyproductstudio/'));
+      expect(job.logoUrl, startsWith('https://jobdataapi.com/media/'));
+      expect(job.publishedAt, isNotNull);
+      expect(job.isRemote, isTrue);
     },
   );
 }
