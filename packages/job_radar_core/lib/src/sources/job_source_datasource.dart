@@ -7,5 +7,7 @@ abstract class JobSourceDatasource {
 
   JobSourceEnum get source;
 
+  bool get listsOnlyNewest => false;
+
   Future<List<JobEntity>> search(SearchJobsParamsEntity params);
 }

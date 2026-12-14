@@ -6,14 +6,13 @@ import 'package:job_radar_core/job_radar_core.dart';
 
 import '../../../domain/errors/radar_check_too_soon_failure.dart';
 import '../../app/components/job_list_tile_widget.dart';
-import '../../sign_in/sign_in_route.dart';
+import '../../settings/settings_route.dart';
 import '../components/jobs_filters_component.dart';
 import '../components/jobs_message_component.dart';
 import '../components/jobs_summary_component.dart';
 import '../components/radar_status_component.dart';
 import '../controllers/jobs_controller.dart';
 import '../controllers/jobs_store.dart';
-import '../controllers/radar_status_store.dart';
 
 class JobsPage extends StatefulWidget {
   const JobsPage({
@@ -103,54 +102,6 @@ class _JobsPageState extends State<JobsPage> {
     }
   }
 
-  Future<void> onCreateAccount() async {
-    final upgraded = await context.pushRoute<bool>(
-      SignInRoute(upgradeGuest: true),
-    );
-
-    if (upgraded ?? false) {
-      await controller.load();
-    }
-  }
-
-  Future<void> onSignOut({required bool isGuest}) async {
-    if (isGuest) {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          content: Text(context.l10n.sign_out_of_guest_warning),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(context.l10n.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(context.l10n.sign_out),
-            ),
-          ],
-        ),
-      );
-
-      if (!(confirmed ?? false) || !mounted) {
-        return;
-      }
-    }
-
-    final result = await controller.signOut();
-
-    if (!mounted) {
-      return;
-    }
-
-    if (result.isFailure) {
-      _showMessage(context.l10n.unknown_error);
-      result.failure.throwError();
-    }
-
-    context.goToRoute(SignInRoute());
-  }
-
   Future<void> onPause() async {
     await _handle(
       controller.radarStatusController.pause(),
@@ -204,35 +155,10 @@ class _JobsPageState extends State<JobsPage> {
       appBar: AppBar(
         title: Text(context.l10n.app_title),
         actions: [
-          ValueListenableBuilder(
-            valueListenable: controller.radarStatusController.store,
-            builder: (context, radarState, child) {
-              return switch (radarState) {
-                RadarStatusStoreSuccessState(:final user) => PopupMenuButton(
-                  icon: const Icon(Icons.account_circle_outlined),
-                  itemBuilder: (context) => [
-                    PopupMenuItem<void>(
-                      enabled: false,
-                      child: Text(
-                        context.l10n.signed_in_as_x(
-                          user.isGuest ? context.l10n.guest : user.email,
-                        ),
-                      ),
-                    ),
-                    if (user.isGuest)
-                      PopupMenuItem<void>(
-                        onTap: onCreateAccount,
-                        child: Text(context.l10n.create_account),
-                      ),
-                    PopupMenuItem<void>(
-                      onTap: () => onSignOut(isGuest: user.isGuest),
-                      child: Text(context.l10n.sign_out),
-                    ),
-                  ],
-                ),
-                _ => const SizedBox.shrink(),
-              };
-            },
+          IconButton(
+            tooltip: context.l10n.settings,
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => context.pushRoute(SettingsRoute()),
           ),
         ],
       ),

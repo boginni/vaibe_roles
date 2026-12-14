@@ -7,25 +7,41 @@ import '../models/himalayas_job_model.dart';
 import 'job_source_datasource.dart';
 
 class HimalayasDatasource extends JobSourceDatasource {
-  const HimalayasDatasource(this.dio);
+  const HimalayasDatasource(this.dio, {this.maxPages = 15});
 
   final Dio dio;
+  final int maxPages;
 
   @override
   JobSourceEnum get source => JobSourceEnum.himalayas;
 
   @override
   Future<List<JobEntity>> search(SearchJobsParamsEntity params) async {
-    final response = await dio.get<Map<String, dynamic>>(
-      'https://himalayas.app/jobs/api/search',
-      queryParameters: {'q': params.primaryKeyword, 'limit': 100},
-    );
+    final jobs = <String, JobEntity>{};
 
-    final jobs = response.data?['jobs'] as List? ?? const [];
+    for (var page = 1; page <= maxPages; page++) {
+      final response = await dio.get<Map<String, dynamic>>(
+        'https://himalayas.app/jobs/api/search',
+        queryParameters: {'q': params.primaryKeyword, 'page': page},
+      );
 
-    return jobs
-        .whereType<Map<String, dynamic>>()
-        .map(HimalayasJobModel.fromJson)
-        .toList();
+      final items = response.data?['jobs'] as List? ?? const [];
+      final pageJobs = items.whereType<Map<String, dynamic>>().map(
+        HimalayasJobModel.fromJson,
+      );
+
+      jobs.addAll({for (final job in pageJobs) job.id: job});
+
+      final total = response.data?['totalCount'];
+      final pageSize = response.data?['limit'];
+      final hasMore =
+          total is int && pageSize is int && page * pageSize < total;
+
+      if (items.isEmpty || !hasMore) {
+        break;
+      }
+    }
+
+    return jobs.values.toList();
   }
 }

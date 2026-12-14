@@ -8,6 +8,7 @@ import 'github_vagas_datasource.dart';
 import 'hacker_news_datasource.dart';
 import 'himalayas_datasource.dart';
 import 'job_source_datasource.dart';
+import 'jobdata_datasource.dart';
 import 'jobicy_datasource.dart';
 import 'remotar_datasource.dart';
 import 'remote_ok_datasource.dart';
@@ -25,6 +26,7 @@ List<JobSourceDatasource> createDefaultJobSources(
     RemoteOkDatasource(dio),
     HimalayasDatasource(dio),
     JobicyDatasource(dio),
+    JobdataDatasource(dio),
     WorkingNomadsDatasource(dio),
     WeWorkRemotelyDatasource(dio),
     RemotarDatasource(dio),

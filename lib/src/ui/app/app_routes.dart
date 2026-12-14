@@ -5,12 +5,30 @@ import 'package:go_router/go_router.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../add_job/add_job_route.dart';
 import '../app/app_dependencies.dart';
+import '../auth/routes/auth_action_route.dart';
+import '../auth/routes/email_verification_route.dart';
+import '../auth/routes/one_time_code_route.dart';
+import '../auth/routes/password_recovery_route.dart';
+import '../auth/routes/password_reset_route.dart';
+import '../auth/routes/sign_in_route.dart';
+import '../auth/routes/sign_up_route.dart';
+import '../profile/profile_route.dart';
+import '../settings/settings_route.dart';
 import '../shell/shell_routes.dart';
-import '../sign_in/sign_in_route.dart';
 import '../splash/splash_route.dart';
 
 class AppRoutes {
   AppRoutes();
+
+  static final _signedOutPaths = {
+    AuthActionRouteConfig().fullPath,
+    EmailVerificationRouteConfig().fullPath,
+    OneTimeCodeRouteConfig().fullPath,
+    PasswordRecoveryRouteConfig().fullPath,
+    PasswordResetRouteConfig().fullPath,
+    SignInRouteConfig().fullPath,
+    SignUpRouteConfig().fullPath,
+  };
 
   GoRouter? _router;
 
@@ -32,7 +50,31 @@ class AppRoutes {
           config: AddJobRouteConfig(),
         ),
         CustomGoRoute(
+          config: SettingsRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: ProfileRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: AuthActionRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: EmailVerificationRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: OneTimeCodeRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: PasswordRecoveryRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: PasswordResetRouteConfig(),
+        ),
+        CustomGoRoute(
           config: SignInRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: SignUpRouteConfig(),
         ),
       ],
     );
@@ -42,14 +84,14 @@ class AppRoutes {
     BuildContext context,
     GoRouterState state,
   ) async {
-    final signIn = SignInRoute().toPath();
-
-    if (state.uri.path == Uri.parse(signIn).path) {
+    if (_signedOutPaths.contains(state.uri.path)) {
       return null;
     }
 
     final user = await AppDependencies.get<AuthRepository>().currentUser();
 
-    return user.isSuccess && user.success == null ? signIn : null;
+    return user.isSuccess && user.success == null
+        ? SignInRoute().toPath()
+        : null;
   }
 }

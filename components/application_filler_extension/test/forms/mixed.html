@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>Other sites</title>
+<form>
+  <div><label id="first_label">* First name</label><input name="firstname" aria-labelledby="first_label"></div>
+  <div><label id="last_label">* Last name</label><input name="lastname" aria-labelledby="last_label"></div>
+  <div><label for="9cf9">Phone number</label><input id="9cf9" name="9cf9" type="tel"></div>
+  <div><label for="9fe2">LinkedIn Profile URL</label><input id="9fe2" name="9fe2" type="url"></div>
+  <div><label for="org">Current company</label><input id="org" name="org"></div>
+  <div><label for="kept">City</label><input id="kept" name="city" value="Already here"></div>
+  <div><label for="country">Country</label><select id="country" name="country"><option value="">Select</option><option value="AR">Argentina</option><option value="BR">Brazil</option></select></div>
+  <div><label for="uf">Estado</label><select id="uf" name="uf"><option value="">Selecione</option><option value="PB">PB</option><option value="PE">PE</option></select></div>
+  <div><label for="birth">Data de nascimento</label><input id="birth" name="birth" type="date"></div>
+  <div><label for="hourly">What is your desired HOURLY compensation in USD?</label><input id="hourly" name="hourly"></div>
+  <div><label for="kotlin">Years of experience with Kotlin</label><input id="kotlin" name="kotlin" type="number"></div>
+  <div><label for="years">Years of experience</label><input id="years" name="years" type="number"></div>
+  <div><label for="referrer">Name of the person who referred you</label><input id="referrer" name="name2"></div>
+  <div><label for="github_question">Do you use GitHub every day?</label><input id="github_question" name="github_question"></div>
+  <div><label for="notice">What is your notice period? *</label><textarea id="notice" name="notice"></textarea></div>
+  <div><label for="picker">Location</label><input id="picker" role="combobox"></div>
+  <div style="position:absolute;left:-9999px"><label for="trap">CPF</label><input id="trap" name="cpf"></div>
+  <div style="position:absolute;width:1px;height:1px;overflow:hidden"><label for="clipped">Postal code</label><input id="clipped" name="postcode"></div>
+  <input id="password" type="password" name="password">
+  <fieldset><legend>Are you currently based in LATAM?</legend><label><input type="radio" name="latam" value="true">Yes</label><label><input type="radio" name="latam" value="false">No</label></fieldset>
+  <div><label for="cover">Cover letter file</label><input id="cover" type="file" name="coverLetterFile"></div>
+  <div><label for="cv">CV or resume</label><input id="cv" type="file" name="candidate.cv"></div>
+  <button>Submit</button>
+</form>
+<script>window.submitted = false; addEventListener('submit', (event) => { event.preventDefault(); window.submitted = true; });</script>

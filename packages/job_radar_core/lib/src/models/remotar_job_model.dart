@@ -23,13 +23,19 @@ class RemotarJobModel extends JobEntity {
     final id = JsonReader.string(json['id']);
     final type = JsonReader.string(json['type']);
     final externalLink = JsonReader.string(json['externalLink']);
+    final companyDetails = json['company'] is Map<String, dynamic>
+        ? json['company'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    final displayName = JsonReader.string(json['companyDisplayName']);
     final tags = json['jobTags'] is List ? json['jobTags'] as List : const [];
 
     return RemotarJobModel(
       id: '${JobSourceEnum.remotar.name}:$id',
       source: JobSourceEnum.remotar,
       title: JsonReader.string(json['title']),
-      company: JsonReader.string(json['companyDisplayName']),
+      company: displayName.isNotEmpty
+          ? displayName
+          : JsonReader.string(companyDetails['name']),
       location: type,
       url: externalLink.isNotEmpty
           ? externalLink

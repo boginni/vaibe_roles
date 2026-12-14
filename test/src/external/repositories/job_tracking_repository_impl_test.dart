@@ -1,17 +1,22 @@
+import 'package:app_template/src/domain/dto/entities/user_entity.dart';
+import 'package:app_template/src/domain/repositories/auth_repository.dart';
+import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:app_template/src/domain/dto/enums/custom_job_status_enum.dart';
 import 'package:app_template/src/domain/dto/params/add_custom_job_params_entity.dart';
-import 'package:app_template/src/external/datasources/auth_session_datasource.dart';
 import 'package:app_template/src/external/datasources/cloud_tracking_datasource.dart';
 import 'package:app_template/src/external/repositories/job_tracking_repository_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:job_radar_cloud/job_radar_cloud.dart';
 import 'package:job_radar_core/job_radar_core.dart';
 
-class FakeAuth extends Fake implements AuthSessionDatasource {
-  AuthSession? session;
+class FakeAuth extends Fake implements AuthRepository {
+  UserEntity? user;
 
   @override
-  Future<AuthSession?> current() async => session;
+  Future<Result<UserEntity>> requireUser() async => switch (user) {
+    final UserEntity user => Result.success(user),
+    null => Result.failure(SignedOutFailure(StackTrace.current)),
+  };
 }
 
 class FakeCloudTracking extends Fake implements CloudTrackingDatasource {
@@ -37,13 +42,7 @@ void main() {
   late JobTrackingRepositoryImpl repository;
   late FakeAuth auth;
   late FakeCloudTracking cloud;
-  final session = AuthSession(
-    uid: 'ana',
-    email: 'ana@example.com',
-    idToken: 'token',
-    refreshToken: 'refresh',
-    expiresAt: DateTime.utc(2100),
-  );
+  const ana = UserEntity(uid: 'ana', email: 'ana@example.com');
   var now = DateTime.utc(2026, 12, 5, 10);
 
   final job = JobEntity(
@@ -63,7 +62,7 @@ void main() {
 
   setUp(() {
     now = DateTime.utc(2026, 12, 5, 10);
-    auth = FakeAuth()..session = session;
+    auth = FakeAuth()..user = ana;
     cloud = FakeCloudTracking();
     repository = JobTrackingRepositoryImpl(
       cloud,
@@ -216,7 +215,7 @@ void main() {
     'when a job is saved '
     'then fails as signed out and stores nothing',
     () async {
-      auth.session = null;
+      auth.user = null;
 
       final result = await repository.setSaved(job, saved: true);
 

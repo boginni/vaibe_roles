@@ -31,8 +31,56 @@
 
   <title>Flutter Jobs</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Shown until Flutter draws its first frame. The colors are the app's own
+       surface colors, so that nothing flashes when it takes over. -->
+  <meta name="color-scheme" content="light dark">
+  <style>
+    :root { --surface: #fef7ff; --text: #1d1b20; --pulse: #0175c2; color-scheme: light; }
+    :root[data-theme="dark"] { --surface: #141218; --text: #e6e0e9; --pulse: #54c5f8; color-scheme: dark; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) { --surface: #141218; --text: #e6e0e9; --pulse: #54c5f8; color-scheme: dark; }
+    }
+    html, body { margin: 0; background: var(--surface); }
+    #splash {
+      position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 32px; background: var(--surface);
+      color: var(--text); font: 500 20px/1.2 system-ui, sans-serif; transition: opacity .25s;
+    }
+    #splash.leaving { opacity: 0; pointer-events: none; }
+    #splash .logo { position: relative; width: 96px; height: 96px; }
+    #splash img { position: relative; display: block; width: 100%; height: 100%; }
+    #splash .logo::before, #splash .logo::after {
+      content: ""; position: absolute; inset: 0; border: 2px solid var(--pulse);
+      border-radius: 24px; opacity: 0; animation: pulse 2s ease-out infinite;
+    }
+    #splash .logo::after { animation-delay: 1s; }
+    @keyframes pulse { from { transform: scale(1); opacity: .6; } to { transform: scale(1.7); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { #splash .logo::before, #splash .logo::after { animation: none; } }
+  </style>
+  <script>
+    // The theme chosen in the app's settings wins over the system's. Stored by
+    // shared_preferences as JSON text inside a JSON string.
+    try {
+      const { themeMode } = JSON.parse(JSON.parse(localStorage.getItem('settings'))) ?? {};
+      if (themeMode === 'light' || themeMode === 'dark') {
+        document.documentElement.dataset.theme = themeMode;
+      }
+    } catch {}
+  </script>
 </head>
 <body>
+  <div id="splash" role="status" aria-label="Flutter Jobs">
+    <div class="logo"><img src="icons/Icon-192.png" alt=""></div>
+    <span>Flutter Jobs</span>
+  </div>
+  <script>
+    addEventListener('flutter-first-frame', () => {
+      const splash = document.getElementById('splash');
+      splash.classList.add('leaving');
+      setTimeout(() => splash.remove(), 300);
+    }, { once: true });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

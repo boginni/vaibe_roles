@@ -3,7 +3,7 @@ description: "A new Flutter project."
 
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.2.0+3
 
 environment:
   sdk: ^3.11.0
@@ -27,10 +27,22 @@ dependencies:
     path: packages/app_l10n
 
   error_handler_with_result:
-    path: packages/error_handler_with_result
+    path: ../feature_support_lib/packages/error_handler_with_result
 
   app_design_system:
     path: packages/app_design_system
+
+  feature_auth:
+    path: ../feature_lib/packages/feature_auth
+
+  firebase_auth_adapter:
+    path: ../feature_lib/packages/firebase_auth_adapter
+
+  feature_settings:
+    path: ../feature_lib/packages/feature_settings
+
+  feature_settings_components:
+    path: ../feature_lib/packages/feature_settings_components
 
   cupertino_icons: ^1.0.8
   dio: ^5.4.1

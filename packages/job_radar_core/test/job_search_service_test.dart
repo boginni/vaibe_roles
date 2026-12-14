@@ -234,4 +234,27 @@ void main() {
       expect(jobs.map((e) => e.id), ['new', 'ranked', 'old']);
     },
   );
+
+  test(
+    'given postings from the betting company Flutter Entertainment '
+    'when search is called '
+    'then drops them but keeps its Flutter developer jobs',
+    () async {
+      const about = 'FanDuel is part of Flutter Entertainment plc.';
+      final service = JobSearchService([
+        FakeJobSourceDatasource(
+          JobSourceEnum.jobicy,
+          jobs: [
+            job('a', title: 'VIP Account Manager', description: about),
+            job('b', title: 'Programme Manager - Flutter UKI'),
+            job('c', title: 'Senior Flutter Developer', description: about),
+          ],
+        ),
+      ]);
+
+      final result = await service.search(params);
+
+      expect(result.jobs.map((e) => e.id), ['c']);
+    },
+  );
 }

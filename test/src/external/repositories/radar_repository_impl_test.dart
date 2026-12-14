@@ -1,15 +1,20 @@
+import 'package:app_template/src/domain/dto/entities/user_entity.dart';
+import 'package:app_template/src/domain/repositories/auth_repository.dart';
+import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:app_template/src/domain/errors/radar_check_too_soon_failure.dart';
-import 'package:app_template/src/external/datasources/auth_session_datasource.dart';
 import 'package:app_template/src/external/datasources/cloud_jobs_datasource.dart';
 import 'package:app_template/src/external/repositories/radar_repository_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:job_radar_cloud/job_radar_cloud.dart';
 
-class FakeAuth extends Fake implements AuthSessionDatasource {
-  AuthSession? session;
+class FakeAuth extends Fake implements AuthRepository {
+  UserEntity? user;
 
   @override
-  Future<AuthSession?> current() async => session;
+  Future<Result<UserEntity>> requireUser() async => switch (user) {
+    final UserEntity user => Result.success(user),
+    null => Result.failure(SignedOutFailure(StackTrace.current)),
+  };
 }
 
 class FakeCloudJobs extends Fake implements CloudJobsDatasource {
@@ -39,13 +44,7 @@ void main() {
 
   setUp(() {
     auth = FakeAuth()
-      ..session = AuthSession(
-        uid: 'owner',
-        email: 'owner@example.com',
-        idToken: 'token',
-        refreshToken: 'refresh',
-        expiresAt: DateTime.utc(2100),
-      );
+      ..user = const UserEntity(uid: 'owner', email: 'owner@example.com');
     cloud = FakeCloudJobs()..owner = true;
     repository = RadarRepositoryImpl(auth, cloud, clock: () => now);
   });
@@ -55,7 +54,7 @@ void main() {
     'when the status is asked '
     'then fails as signed out',
     () async {
-      auth.session = null;
+      auth.user = null;
 
       expect((await repository.getStatus()).failure, isA<SignedOutFailure>());
     },

@@ -93,6 +93,10 @@ class Collector {
       final newJobs = await store.saveResult(
         result.jobs,
         answeredSources: answered,
+        newestOnlySources: {
+          for (final datasource in service.datasources)
+            if (datasource.listsOnlyNewest) datasource.source,
+        },
         now: _clock(),
       );
 

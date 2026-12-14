@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>InHire-like form</title>
+<form>
+  <div><div><label for="name">Full name<span>*</span></label><div><div><input id="name" name="name" placeholder="Your full name" type="text"></div></div></div></div>
+  <div><div><label>Brazilian identity document (CPF) <span>*</span></label></div><div><input name="document.value" placeholder="000.000.000-00" type="text"></div>
+    <label><input id="isNotBrazilian" name="isNotBrazilian" type="checkbox"><span>I'm not Brazilian</span></label></div>
+  <div><label for="email">Your best email<span>*</span></label><div><input id="email" name="email" type="email"></div></div>
+  <div><label>Cell phone with area code<span>*</span></label><div><input name="phoneCountry" value="Estados Unidos +1" style="opacity:0"><input id="phone" type="tel" name="phone" value="+1"></div></div>
+  <div><label for="linkedinUsername">Linkedin<span>*</span></label><input id="linkedinUsername" name="linkedinUsername" type="text"></div>
+  <div><label for="district">City<span>*</span></label><input id="district" name="district" placeholder="Enter your city" type="text"></div>
+  <div><label for="region">State<span>*</span></label><input id="region" name="region" type="text" disabled></div>
+  <div><button type="button">Attach resume</button><input accept=".pdf,.docx" name="resume" type="file" style="display:none"></div>
+  <div><label for="salaryExpectation">Salary expectation<span>*</span></label><input id="salaryExpectation" name="salaryExpectation" placeholder="R$ 0.000,00" type="text"></div>
+  <div><label id="contractType">Type of contract<span>*</span></label><div><div role="radiogroup"><label><input name="contractType" type="radio" value="PJ" style="opacity:0"><span>Contractor</span></label><label><input name="contractType" type="radio" value="CLT" style="opacity:0"><span>Employee</span></label></div></div></div>
+  <div><label>Were you referred by someone in the company?</label><div role="radiogroup"><label><input name="isIndication" type="radio" value="false"><span>No</span></label><label><input name="isIndication" type="radio" value="true"><span>Yes</span></label></div></div>
+  <div><label>What is your gender identity?</label><input name="questionsDiversity.genderIdentity" type="text"></div>
+  <label><input id="privacyPolicy" name="privacyPolicy" type="checkbox"> I accept the privacy policy</label>
+  <button>Submit</button>
+</form>
+<script>
+  window.submitted = false;
+  addEventListener('submit', (event) => { event.preventDefault(); window.submitted = true; });
+  // What React does to notice changes made from outside.
+  const input = document.getElementById('name');
+  const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  let tracked = '';
+  window.reactName = '';
+  Object.defineProperty(input, 'value', { configurable: true, get() { return native.get.call(this); }, set(value) { tracked = `${value}`; native.set.call(this, value); } });
+  input.addEventListener('input', () => { const value = native.get.call(input); if (value !== tracked) { tracked = value; window.reactName = value; } });
+</script>

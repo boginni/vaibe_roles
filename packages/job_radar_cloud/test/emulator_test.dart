@@ -23,12 +23,32 @@ Matcher failsWith(int status) => throwsA(
   isA<FirestoreFailure>().having((e) => e.statusCode, 'statusCode', status),
 );
 
-void main() {
-  final auth = FirebaseAuthClient(
-    Dio(),
-    apiKey: 'demo-key',
-    emulatorHost: authHost,
+class EmulatorUser {
+  const EmulatorUser({required this.uid, required this.idToken});
+
+  final String uid;
+  final String idToken;
+}
+
+Future<EmulatorUser> signUp(String email) async {
+  final response = await Dio().post<Map<String, dynamic>>(
+    'http://$authHost/identitytoolkit.googleapis.com/v1/accounts:signUp',
+    queryParameters: {'key': 'demo-key'},
+    data: {
+      'email': email,
+      'password': 'secret123',
+      'returnSecureToken': true,
+    },
   );
+  final data = response.data!;
+
+  return EmulatorUser(
+    uid: data['localId'] as String,
+    idToken: data['idToken'] as String,
+  );
+}
+
+void main() {
   final admin = firestoreAs('owner');
 
   setUp(() async {
@@ -41,114 +61,11 @@ void main() {
   });
 
   test(
-    'given the auth emulator '
-    'when signing up, in and refreshing '
-    'then returns sessions and readable failures',
-    () async {
-      final created = await auth.signUp('ana@example.com', 'secret123');
-      final signedIn = await auth.signIn('ana@example.com', 'secret123');
-      final refreshed = await auth.refresh(signedIn);
-
-      expect(signedIn.uid, created.uid);
-      expect(refreshed.uid, created.uid);
-      expect(refreshed.email, 'ana@example.com');
-      expect(refreshed.idToken, isNotEmpty);
-
-      await expectLater(
-        auth.signIn('ana@example.com', 'wrong-password'),
-        throwsA(
-          isA<FirebaseAuthFailure>().having(
-            (e) => e.isInvalidCredentials,
-            'invalid credentials',
-            isTrue,
-          ),
-        ),
-      );
-      await expectLater(
-        auth.signUp('ana@example.com', 'secret123'),
-        throwsA(
-          isA<FirebaseAuthFailure>().having(
-            (e) => e.isEmailInUse,
-            'in use',
-            isTrue,
-          ),
-        ),
-      );
-      await expectLater(
-        auth.signUp('bia@example.com', '123'),
-        throwsA(
-          isA<FirebaseAuthFailure>().having(
-            (e) => e.isWeakPassword,
-            'weak',
-            isTrue,
-          ),
-        ),
-      );
-    },
-  );
-
-  test(
-    'given a guest '
-    'when they save a job and then create an account '
-    'then keep the same uid and their data, and can sign in with the email',
-    () async {
-      final guest = await auth.signInAnonymously();
-      expect(guest.isAnonymous, isTrue);
-
-      final record = TrackedJobRecord(
-        job: const JobEntity(
-          id: 'remotive:9',
-          source: JobSourceEnum.remotive,
-          title: 'Flutter Developer',
-          company: 'Acme',
-          location: '',
-          url: 'https://example.com/9',
-          publishedAt: null,
-          description: '',
-        ),
-        savedAt: DateTime.utc(2026, 12, 6),
-      );
-      await firestoreAs(guest.idToken).set(
-        CloudPaths.trackedJob(guest.uid, record.job.id),
-        record.toFields(),
-      );
-      expect(await firestoreAs(guest.idToken).list(CloudPaths.jobs), isEmpty);
-
-      final linked = await auth.linkEmailPassword(
-        guest,
-        'guest@example.com',
-        'secret123',
-      );
-      final signedIn = await auth.signIn('guest@example.com', 'secret123');
-
-      expect(linked.uid, guest.uid);
-      expect(linked.isAnonymous, isFalse);
-      expect(signedIn.uid, guest.uid);
-      expect(
-        await firestoreAs(signedIn.idToken).list(CloudPaths.tracked(guest.uid)),
-        hasLength(1),
-      );
-
-      final other = await auth.signInAnonymously();
-      await expectLater(
-        auth.linkEmailPassword(other, 'guest@example.com', 'secret123'),
-        throwsA(
-          isA<FirebaseAuthFailure>().having(
-            (e) => e.isEmailInUse,
-            'in use',
-            isTrue,
-          ),
-        ),
-      );
-    },
-  );
-
-  test(
     'given jobs written by the collector '
     'when a signed-in user and a stranger read them '
     'then only the user can, and nobody can write jobs',
     () async {
-      final user = await auth.signUp('ana@example.com', 'secret123');
+      final user = await signUp('ana@example.com');
       final job = RadarJob(
         job: JobEntity(
           id: 'remotive:1',
@@ -197,8 +114,8 @@ void main() {
     'when they track jobs '
     'then each one reads and writes only their own',
     () async {
-      final ana = await auth.signUp('ana@example.com', 'secret123');
-      final bia = await auth.signUp('bia@example.com', 'secret123');
+      final ana = await signUp('ana@example.com');
+      final bia = await signUp('bia@example.com');
       final record = TrackedJobRecord(
         job: const JobEntity(
           id: 'manual:1',
@@ -245,8 +162,8 @@ void main() {
     'when they pause or request a check '
     'then only the owner can, and only those two fields',
     () async {
-      final owner = await auth.signUp('owner@example.com', 'secret123');
-      final friend = await auth.signUp('friend@example.com', 'secret123');
+      final owner = await signUp('owner@example.com');
+      final friend = await signUp('friend@example.com');
       await admin.set(CloudPaths.owner(owner.uid), {'note': 'radar owner'});
       await admin.set(
         CloudPaths.radarState,
@@ -293,6 +210,37 @@ void main() {
         ),
         failsWith(403),
       );
+    },
+  );
+
+  test(
+    'given an application profile '
+    'when its user, another user, the radar owner and a stranger use it '
+    'then only its user can read and write it',
+    () async {
+      final ana = await signUp('ana@example.com');
+      final owner = await signUp('owner@example.com');
+      await admin.set(CloudPaths.owner(owner.uid), {'note': 'radar owner'});
+      const profile = CandidateProfile(
+        values: {ProfileFieldEnum.city: 'Recife'},
+        answers: [ProfileAnswer(question: 'Notice period?', answer: '30 days')],
+      );
+      final path = CloudPaths.profile(ana.uid);
+
+      final asAna = firestoreAs(ana.idToken);
+      await asAna.set(path, profile.toFields());
+      final saved = CandidateProfile.fromFields((await asAna.get(path))!.data);
+
+      expect(saved.values, {ProfileFieldEnum.city: 'Recife'});
+      expect(saved.answers.single.answer, '30 days');
+
+      for (final token in [owner.idToken, null]) {
+        await expectLater(firestoreAs(token).get(path), failsWith(403));
+        await expectLater(
+          firestoreAs(token).set(path, profile.toFields()),
+          failsWith(403),
+        );
+      }
     },
   );
 }

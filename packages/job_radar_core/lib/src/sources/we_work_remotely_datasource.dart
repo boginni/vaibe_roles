@@ -16,6 +16,9 @@ class WeWorkRemotelyDatasource extends JobSourceDatasource {
   JobSourceEnum get source => JobSourceEnum.weWorkRemotely;
 
   @override
+  bool get listsOnlyNewest => true;
+
+  @override
   Future<List<JobEntity>> search(SearchJobsParamsEntity params) async {
     final response = await dio.get<String>(
       'https://weworkremotely.com/remote-jobs.rss',

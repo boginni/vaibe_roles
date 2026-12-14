@@ -5,13 +5,13 @@ import 'package:job_radar_core/job_radar_core.dart';
 import '../../domain/dto/entities/tracked_job_entity.dart';
 import '../../domain/dto/enums/custom_job_status_enum.dart';
 import '../../domain/dto/params/add_custom_job_params_entity.dart';
+import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/job_tracking_repository.dart';
-import '../datasources/auth_session_datasource.dart';
 import '../datasources/cloud_tracking_datasource.dart';
 
 class JobTrackingRepositoryImpl implements JobTrackingRepository {
   final CloudTrackingDatasource cloud;
-  final AuthSessionDatasource auth;
+  final AuthRepository auth;
   final DateTime Function() clock;
 
   const JobTrackingRepositoryImpl(
@@ -142,13 +142,13 @@ class JobTrackingRepositoryImpl implements JobTrackingRepository {
   }
 
   Future<String> _uid() async {
-    final session = await auth.current();
+    final result = await auth.requireUser();
 
-    if (session == null) {
-      throw SignedOutFailure(StackTrace.current);
+    if (result.isFailure) {
+      result.failure.throwError();
     }
 
-    return session.uid;
+    return result.success.uid;
   }
 
   TrackedJobEntity _fromRecord(TrackedJobRecord record) {

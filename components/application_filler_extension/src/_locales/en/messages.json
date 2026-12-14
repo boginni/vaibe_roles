@@ -1,0 +1,95 @@
+{
+  "name": {
+    "message": "Flutter Jobs: fill applications"
+  },
+  "description": {
+    "message": "Fills job application forms with your Flutter Jobs profile. You review and submit."
+  },
+  "fillThisPage": {
+    "message": "Fill this page"
+  },
+  "filling": {
+    "message": "Filling…"
+  },
+  "signedInAs": {
+    "message": "Signed in as $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "guest": {
+    "message": "guest"
+  },
+  "signedOut": {
+    "message": "Sign in on the Flutter Jobs website in this browser, then come back."
+  },
+  "openSite": {
+    "message": "Open Flutter Jobs"
+  },
+  "editProfile": {
+    "message": "Edit my profile"
+  },
+  "chooseResume": {
+    "message": "Choose a résumé"
+  },
+  "resumeIs": {
+    "message": "Résumé: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "filledFields": {
+    "message": "Filled fields: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "resumeAttached": {
+    "message": "Résumé attached."
+  },
+  "reviewAndSubmit": {
+    "message": "Review everything before you submit."
+  },
+  "leftForYou": {
+    "message": "Left for you:"
+  },
+  "nothingFilled": {
+    "message": "No empty field here matches your profile."
+  },
+  "emptyProfile": {
+    "message": "Your profile is empty. Fill it in on Flutter Jobs first."
+  },
+  "unreachable": {
+    "message": "Could not load your profile. Try again."
+  },
+  "pageNotAllowed": {
+    "message": "The browser does not let extensions fill this page."
+  },
+  "allowEmbeddedForm": {
+    "message": "Allow the form embedded in this page"
+  },
+  "resume": {
+    "message": "Résumé"
+  },
+  "resumeHint": {
+    "message": "Kept only in this browser, and attached to forms that have a résumé field."
+  },
+  "noResume": {
+    "message": "No résumé chosen."
+  },
+  "removeResume": {
+    "message": "Remove résumé"
+  },
+  "resumeSaved": {
+    "message": "Résumé saved."
+  },
+  "resumeNotAccepted": {
+    "message": "Choose a PDF of up to 5 MB."
+  }
+}

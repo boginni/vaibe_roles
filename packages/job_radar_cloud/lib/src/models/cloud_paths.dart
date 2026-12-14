@@ -8,6 +8,8 @@ abstract final class CloudPaths {
 
   static String owner(String uid) => 'owners/$uid';
 
+  static String profile(String uid) => 'users/$uid/profile/main';
+
   static String tracked(String uid) => 'users/$uid/tracked';
 
   static String trackedJob(String uid, String jobId) =>

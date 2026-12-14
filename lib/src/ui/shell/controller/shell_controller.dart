@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../app/controllers/app_controller.dart';
 import '../../jobs/controllers/jobs_controller.dart';
+import '../../settings/controllers/settings_controller.dart';
 import '../../strategies/controllers/strategies_controller.dart';
 import '../../tracked_jobs/controllers/tracked_jobs_controller.dart';
 import 'shell_store.dart';
@@ -13,6 +14,7 @@ class ShellController {
   final JobsController jobsController;
   final TrackedJobsController trackedJobsController;
   final StrategiesController strategiesController;
+  final SettingsController settingsController;
 
   const ShellController({
     required this.store,
@@ -20,6 +22,7 @@ class ShellController {
     required this.jobsController,
     required this.trackedJobsController,
     required this.strategiesController,
+    required this.settingsController,
   });
 
   void selectTab(ShellTabEnum tab) {
@@ -32,6 +35,8 @@ class ShellController {
         unawaited(trackedJobsController.load());
       case ShellTabEnum.strategies:
         break;
+      case ShellTabEnum.account:
+        unawaited(settingsController.load());
     }
   }
 }

@@ -3,7 +3,7 @@
 A personal Flutter app that hunts for Flutter/Dart jobs **everywhere**, not just
 where one board's recommendations point.
 
-- **Jobs tab**: what the radar found in 11 sources: Flutter/Dart jobs, ranked
+- **Jobs tab**: what the radar found in 12 sources: Flutter/Dart jobs, ranked
   "keyword in the title" above "mentioned in the description", without
   duplicates across sources, newest first. Filters: text, keyword in
   title, remote only, per source. Tapping a job opens the original posting.
@@ -21,6 +21,12 @@ where one board's recommendations point.
   account" signs in as a guest; a guest can later create an account and keep
   everything. The owner can
   pause, resume or request a check from the Jobs tab. Setup: `components/job_collector_service/README.md`.
+- **Account tab** (also behind the account icon on the Jobs tab): account, theme and language. **Application profile** holds the data
+  application forms ask for (contacts, CPF, address, links, salary, saved answers),
+  in your own account (`users/{uid}/profile/main`, readable only by you).
+- **Browser extension** (`components/application_filler_extension/`): fills
+  application forms on InHire, Lever, Ashby, Workable and others with that
+  profile. You review and submit.
 - **Strategies tab**: one-tap searches on sites that have no public API
   (LinkedIn, Indeed, Glassdoor, Gupy, Programathor, Wellfound…), social
   "hiring" posts, and X-ray Google searches over company ATS pages
@@ -36,7 +42,8 @@ where one board's recommendations point.
 | Get on Board | LATAM tech jobs | Public JSON API |
 | Hacker News | Latest "Ask HN: Who is hiring?" thread | Algolia API |
 | GitHub vagas (BR) | Issues in `frontendbr/vagas`, `backend-br/vagas`, `androiddevbr/vagas`… | GitHub search API |
-| Company career pages | Nubank, Inter, BTG, Stone, C6, QuintoAndar, VTEX, EBANX, FlutterFlow, Supabase… | Greenhouse / Lever / Ashby public board APIs |
+| jobdata API | Company job boards worldwide; its newest Flutter jobs and its newest in Brazil | Public JSON API (free use: first page only) |
+| Company career pages | Nubank, Inter, BTG, Stone, C6, QuintoAndar, VTEX, EBANX, FlutterFlow, Supabase, Canonical, XP, CI&T, Wellhub… | Greenhouse / Lever / Ashby / Recruitee public board APIs |
 
 Each source's terms ask for attribution: every job shows its source and opens
 the source's own URL. The company list lives in
@@ -47,11 +54,17 @@ the source's own URL. The company list lives in
 ```
 lib/src/                    Flutter app: domain / external / ui (jobs feed, strategies)
 packages/job_radar_core/    pure Dart: job sources, parsing, ranking
-packages/job_radar_cloud/   Firestore + Firebase Auth over REST, shared with the collector
+packages/job_radar_cloud/   Firestore over REST and document shapes, shared with the collector
 components/job_collector_service/   collector: scheduled search → Firestore
+components/application_filler_extension/   browser extension that fills application forms
 firebase/                   Firestore security rules
-packages/                   app_l10n, app_design_system, app_assets, custom_go_router, error_handler_with_result
+packages/                   app_l10n, app_design_system, app_assets, custom_go_router
+../feature_lib/             sign-in (feature_auth, firebase_auth_adapter) and settings (feature_settings*)
+../feature_support_lib/     error_handler_with_result
 ```
+
+`feature_lib` and `feature_support_lib` are separate repositories: clone them next
+to this one, or `flutter pub get` fails.
 
 Rules for contributors (human or AI) are in `CLAUDE.md`.
 
@@ -102,6 +115,7 @@ flutter test                                          # app
 # against the Firebase emulators (REST clients, security rules, collector writes):
 firebase emulators:exec --project demo-job-radar "cd packages/job_radar_cloud && dart test --run-skipped -t emulator"
 firebase emulators:exec --only firestore --project demo-job-radar "cd components/job_collector_service && dart test --run-skipped -t emulator"
+firebase emulators:exec --only auth,firestore --project demo-job-radar "python3 components/application_filler_extension/test/e2e_test.py"   # needs Chrome
 (cd packages/job_radar_core && dart test --run-skipped -t live)   # real APIs, prints every job
 ```
 
@@ -120,4 +134,4 @@ cd packages/app_l10n && flutter gen-l10n
 
 - Notes per application, sync between devices
 - Editable keywords and company list in the app
-- More company boards (Workable, Recruitee, SmartRecruiters APIs)
+- More company boards (Workable, SmartRecruiters APIs)

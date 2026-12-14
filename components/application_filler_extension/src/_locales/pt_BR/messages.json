@@ -1,0 +1,95 @@
+{
+  "name": {
+    "message": "Flutter Jobs: preencher candidaturas"
+  },
+  "description": {
+    "message": "Preenche formulários de candidatura com seu perfil do Flutter Jobs. Você revisa e envia."
+  },
+  "fillThisPage": {
+    "message": "Preencher esta página"
+  },
+  "filling": {
+    "message": "Preenchendo…"
+  },
+  "signedInAs": {
+    "message": "Conectado como $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "guest": {
+    "message": "convidado"
+  },
+  "signedOut": {
+    "message": "Entre no site do Flutter Jobs neste navegador e depois volte aqui."
+  },
+  "openSite": {
+    "message": "Abrir o Flutter Jobs"
+  },
+  "editProfile": {
+    "message": "Editar meu perfil"
+  },
+  "chooseResume": {
+    "message": "Escolher um currículo"
+  },
+  "resumeIs": {
+    "message": "Currículo: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "filledFields": {
+    "message": "Campos preenchidos: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "resumeAttached": {
+    "message": "Currículo anexado."
+  },
+  "reviewAndSubmit": {
+    "message": "Revise tudo antes de enviar."
+  },
+  "leftForYou": {
+    "message": "Ficou para você:"
+  },
+  "nothingFilled": {
+    "message": "Nenhum campo vazio aqui combina com seu perfil."
+  },
+  "emptyProfile": {
+    "message": "Seu perfil está vazio. Preencha no Flutter Jobs primeiro."
+  },
+  "unreachable": {
+    "message": "Não foi possível carregar seu perfil. Tente de novo."
+  },
+  "pageNotAllowed": {
+    "message": "O navegador não deixa extensões preencherem esta página."
+  },
+  "allowEmbeddedForm": {
+    "message": "Permitir o formulário incorporado nesta página"
+  },
+  "resume": {
+    "message": "Currículo"
+  },
+  "resumeHint": {
+    "message": "Fica só neste navegador e é anexado aos formulários que têm campo de currículo."
+  },
+  "noResume": {
+    "message": "Nenhum currículo escolhido."
+  },
+  "removeResume": {
+    "message": "Remover currículo"
+  },
+  "resumeSaved": {
+    "message": "Currículo salvo."
+  },
+  "resumeNotAccepted": {
+    "message": "Escolha um PDF de até 5 MB."
+  }
+}

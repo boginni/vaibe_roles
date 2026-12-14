@@ -4,6 +4,8 @@ import 'package:job_radar_core/job_radar_core.dart';
 class CloudJobStore {
   const CloudJobStore(this.firestore);
 
+  static const newestOnlyLifetime = Duration(days: 30);
+
   final FirestoreClient firestore;
 
   Future<RadarState> loadState() async {
@@ -50,6 +52,7 @@ class CloudJobStore {
     List<JobEntity> jobs, {
     required Set<JobSourceEnum> answeredSources,
     required DateTime now,
+    Set<JobSourceEnum> newestOnlySources = const {},
   }) async {
     final active = {
       for (final document in await firestore.whereEqual(
@@ -77,7 +80,9 @@ class CloudJobStore {
         ),
       for (final radarJob in active.values)
         if (answeredSources.contains(radarJob.job.source) &&
-            !foundIds.contains(radarJob.job.id))
+            !foundIds.contains(radarJob.job.id) &&
+            (!newestOnlySources.contains(radarJob.job.source) ||
+                now.difference(radarJob.firstSeenAt) > newestOnlyLifetime))
           FirestoreWrite.update(
             CloudPaths.job(radarJob.job.id),
             {'isActive': false},
