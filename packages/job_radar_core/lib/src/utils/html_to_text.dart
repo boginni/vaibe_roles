@@ -37,8 +37,8 @@ abstract final class HtmlToText {
       return String.fromCharCode(code);
     });
 
-    for (final entry in _namedEntities.entries) {
-      text = text.replaceAll(entry.key, entry.value);
+    for (final namedEntity in _namedEntities.entries) {
+      text = text.replaceAll(namedEntity.key, namedEntity.value);
     }
 
     return text;

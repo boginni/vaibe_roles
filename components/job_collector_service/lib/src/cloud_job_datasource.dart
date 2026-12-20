@@ -1,12 +1,14 @@
 import 'package:job_radar_cloud/job_radar_cloud.dart';
 import 'package:job_radar_core/job_radar_core.dart';
 
-class CloudJobStore {
-  const CloudJobStore(this.firestore);
-
-  static const newestOnlyLifetime = Duration(days: 30);
+class CloudJobDatasource {
+  const CloudJobDatasource(
+    this.firestore, {
+    this.newestOnlyLifetime = const Duration(days: 30),
+  });
 
   final FirestoreClient firestore;
+  final Duration newestOnlyLifetime;
 
   Future<RadarState> loadState() async {
     final document = await firestore.get(CloudPaths.radarState);
@@ -32,18 +34,18 @@ class CloudJobStore {
     );
   }
 
-  Future<void> requestRun(DateTime at) {
+  Future<void> requestRun(DateTime requestedAt) {
     return firestore.set(
       CloudPaths.radarState,
-      {'runRequestedAt': at},
+      {'runRequestedAt': requestedAt},
       mask: RadarState.requestFields,
     );
   }
 
-  Future<void> setPaused({required bool paused}) {
+  Future<void> setPaused({required bool isPaused}) {
     return firestore.set(
       CloudPaths.radarState,
-      {'isPaused': paused},
+      {'isPaused': isPaused},
       mask: RadarState.pauseFields,
     );
   }
@@ -54,18 +56,33 @@ class CloudJobStore {
     required DateTime now,
     Set<JobSourceEnum> newestOnlySources = const {},
   }) async {
+    final activeDocuments = await firestore.whereEqual(
+      CloudPaths.jobs,
+      'isActive',
+      true,
+    );
+    final activeJobs = activeDocuments
+        .map((document) => RadarJob.fromFields(document.data))
+        .toList();
     final active = {
-      for (final document in await firestore.whereEqual(
-        CloudPaths.jobs,
-        'isActive',
-        true,
-      ))
-        RadarJob.fromFields(document.data).job.id: RadarJob.fromFields(
-          document.data,
-        ),
+      for (final radarJob in activeJobs) radarJob.job.id: radarJob,
     };
-    final foundIds = jobs.map((e) => e.id).toSet();
-    final newJobs = jobs.where((job) => !active.containsKey(job.id)).length;
+
+    final foundIds = jobs.map((job) => job.id).toSet();
+    final newJobs = jobs
+        .where((job) => active.containsKey(job.id) == false)
+        .length;
+    final closedJobs = active.values.where((radarJob) {
+      final source = radarJob.job.source;
+      final wasAnswered = answeredSources.contains(source);
+      final isMissing = foundIds.contains(radarJob.job.id) == false;
+      final isNewestOnly = newestOnlySources.contains(source);
+      final isTooOld =
+          now.difference(radarJob.firstSeenAt) > newestOnlyLifetime;
+      final canClose = isNewestOnly == false || isTooOld;
+
+      return wasAnswered && isMissing && canClose;
+    });
 
     await firestore.commit([
       for (final job in jobs)
@@ -78,16 +95,13 @@ class CloudJobStore {
             isActive: true,
           ).toFields(),
         ),
-      for (final radarJob in active.values)
-        if (answeredSources.contains(radarJob.job.source) &&
-            !foundIds.contains(radarJob.job.id) &&
-            (!newestOnlySources.contains(radarJob.job.source) ||
-                now.difference(radarJob.firstSeenAt) > newestOnlyLifetime))
-          FirestoreWrite.update(
-            CloudPaths.job(radarJob.job.id),
-            {'isActive': false},
-            mask: const ['isActive'],
-          ),
+
+      for (final radarJob in closedJobs)
+        FirestoreWrite.update(
+          CloudPaths.job(radarJob.job.id),
+          {'isActive': false},
+          mask: const ['isActive'],
+        ),
     ]);
 
     return newJobs;

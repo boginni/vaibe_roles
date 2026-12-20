@@ -1,26 +1,26 @@
 import 'package:dio/dio.dart';
 
-import '../entities/job_entity.dart';
-import '../enums/job_source_enum.dart';
-import '../params/search_jobs_params_entity.dart';
-import '../models/github_vagas_job_model.dart';
+import '../dto/entities/job_entity.dart';
+import '../dto/enums/job_source_enum.dart';
+import '../dto/params/search_jobs_params_entity.dart';
+import '../dto/models/github_vagas_job_model.dart';
 import 'job_source_datasource.dart';
+
+const defaultGithubVagasRepositories = [
+  'frontendbr/vagas',
+  'backend-br/vagas',
+  'androiddevbr/vagas',
+  'CocoaHeadsBrasil/vagas',
+  'react-brasil/vagas',
+  'qa-brasil/vagas',
+];
 
 class GithubVagasDatasource extends JobSourceDatasource {
   const GithubVagasDatasource(
     this.dio, {
     required this.token,
-    this.repositories = defaultRepositories,
+    this.repositories = defaultGithubVagasRepositories,
   });
-
-  static const defaultRepositories = [
-    'frontendbr/vagas',
-    'backend-br/vagas',
-    'androiddevbr/vagas',
-    'CocoaHeadsBrasil/vagas',
-    'react-brasil/vagas',
-    'qa-brasil/vagas',
-  ];
 
   final Dio dio;
   final String token;

@@ -12,7 +12,9 @@ class CloudJobsDatasource {
       true,
     );
 
-    return documents.map((e) => RadarJob.fromFields(e.data)).toList();
+    return documents
+        .map((document) => RadarJob.fromFields(document.data))
+        .toList();
   }
 
   Future<RadarState> getRadarState() async {
@@ -27,18 +29,18 @@ class CloudJobsDatasource {
     return await firestore.get(CloudPaths.owner(uid)) != null;
   }
 
-  Future<void> setPaused({required bool paused}) {
+  Future<void> setPaused({required bool isPaused}) {
     return firestore.set(
       CloudPaths.radarState,
-      {'isPaused': paused},
+      {'isPaused': isPaused},
       mask: RadarState.pauseFields,
     );
   }
 
-  Future<void> requestRun(DateTime at) {
+  Future<void> requestRun(DateTime requestedAt) {
     return firestore.set(
       CloudPaths.radarState,
-      {'runRequestedAt': at},
+      {'runRequestedAt': requestedAt},
       mask: RadarState.requestFields,
     );
   }

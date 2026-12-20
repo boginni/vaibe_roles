@@ -1,11 +1,12 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 
-import 'entities/job_entity.dart';
-import 'entities/job_search_result_entity.dart';
-import 'enums/job_relevance_enum.dart';
-import 'enums/job_source_enum.dart';
-import 'params/search_jobs_params_entity.dart';
+import 'dto/entities/job_entity.dart';
+import 'dto/entities/job_search_result_entity.dart';
+import 'dto/enums/job_relevance_enum.dart';
+import 'dto/enums/job_source_enum.dart';
+import 'dto/params/search_jobs_params_entity.dart';
 import 'errors/all_job_sources_failed_failure.dart';
+import 'records/source_outcome_record.dart';
 import 'sources/job_source_datasource.dart';
 
 class JobSearchService {
@@ -18,31 +19,39 @@ class JobSearchService {
       datasources.map((datasource) => _searchSource(datasource, params)),
     );
 
-    final failedSources = <JobSourceEnum, Failure>{
-      for (final outcome in outcomes)
-        if (outcome.failure != null) outcome.source: outcome.failure!,
-    };
+    final failedSources = <JobSourceEnum, Failure>{};
+
+    for (final outcome in outcomes) {
+      final failure = outcome.failure;
+
+      if (failure != null) {
+        failedSources[outcome.source] = failure;
+      }
+    }
 
     if (datasources.isNotEmpty && failedSources.length == datasources.length) {
       throw AllJobSourcesFailedFailure(failedSources, StackTrace.current);
     }
 
     final patterns = params.keywords.map(_keywordPattern).toList();
-    final ranked = <JobEntity>[
-      for (final outcome in outcomes)
-        for (final job in outcome.jobs)
-          if (_relevanceOf(job, patterns) case final relevance?)
-            job.copyWith(relevance: relevance),
-    ];
+    final ranked = <JobEntity>[];
+
+    for (final job in outcomes.expand((outcome) => outcome.jobs)) {
+      final relevance = _relevanceOf(job, patterns);
+
+      if (relevance != null) {
+        ranked.add(job.copyWith(relevance: relevance));
+      }
+    }
 
     final jobs = arrange(ranked);
 
+    final reachedSources = datasources
+        .map((datasource) => datasource.source)
+        .where((source) => failedSources.containsKey(source) == false);
     final jobCountBySource = <JobSourceEnum, int>{
-      for (final datasource in datasources)
-        if (!failedSources.containsKey(datasource.source))
-          datasource.source: jobs
-              .where((job) => job.source == datasource.source)
-              .length,
+      for (final source in reachedSources)
+        source: jobs.where((job) => job.source == source).length,
     };
 
     return JobSearchResultEntity(
@@ -56,19 +65,19 @@ class JobSearchService {
     return _removeDuplicates(jobs)..sort(_newestFirst);
   }
 
-  Future<_SourceOutcome> _searchSource(
+  Future<SourceOutcomeRecord> _searchSource(
     JobSourceDatasource datasource,
     SearchJobsParamsEntity params,
   ) async {
     try {
-      return _SourceOutcome(
+      return SourceOutcomeRecord(
         source: datasource.source,
         jobs: await datasource.search(params),
       );
     } catch (e, s) {
       final failure = Result<void>.failureFromCatch(e, s).failure;
 
-      return _SourceOutcome(source: datasource.source, failure: failure);
+      return SourceOutcomeRecord(source: datasource.source, failure: failure);
     }
   }
 
@@ -79,8 +88,10 @@ class JobSearchService {
     );
   }
 
-  // Flutter Entertainment (FanDuel, Betfair…) is a betting company that
-  // names itself in every posting of its brands.
+  /// A pattern for the betting company named in [JobEntity] postings.
+  ///
+  /// QUIRK: Flutter Entertainment (FanDuel, Betfair…) is a betting company
+  /// that names itself in every posting of its brands.
   static final _bettingCompany = RegExp(
     r'(?<![a-z0-9])flutter\s+(entertainment|uki|uk\s*&|international)',
     caseSensitive: false,
@@ -116,24 +127,26 @@ class JobSearchService {
     final byKey = <String, JobEntity>{};
 
     for (final job in jobs) {
-      final key = _duplicateKey(job);
-      final existing = byKey[key];
+      final duplicateKey = _duplicateKey(job);
+      final existing = byKey[duplicateKey];
+      final isBetterRanked =
+          existing == null ||
+          _relevanceRank(job.relevance) < _relevanceRank(existing.relevance);
 
-      if (existing == null ||
-          _rank(job.relevance) < _rank(existing.relevance)) {
-        byKey[key] = job;
+      if (isBetterRanked) {
+        byKey[duplicateKey] = job;
       }
     }
 
     return byKey.values.toList();
   }
 
-  int _rank(JobRelevanceEnum? relevance) =>
+  int _relevanceRank(JobRelevanceEnum? relevance) =>
       relevance?.index ?? JobRelevanceEnum.values.length;
 
   String _duplicateKey(JobEntity job) {
-    String normalize(String value) =>
-        value.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
+    String normalize(String text) =>
+        text.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
 
     final company = normalize(job.company);
 
@@ -144,9 +157,9 @@ class JobSearchService {
     return '${normalize(job.title)}|$company';
   }
 
-  int _newestFirst(JobEntity a, JobEntity b) {
-    final aDate = a.publishedAt;
-    final bDate = b.publishedAt;
+  int _newestFirst(JobEntity leftJob, JobEntity rightJob) {
+    final aDate = leftJob.publishedAt;
+    final bDate = rightJob.publishedAt;
 
     if (aDate == null && bDate == null) {
       return 0;
@@ -162,16 +175,4 @@ class JobSearchService {
 
     return bDate.compareTo(aDate);
   }
-}
-
-class _SourceOutcome {
-  const _SourceOutcome({
-    required this.source,
-    this.jobs = const [],
-    this.failure,
-  });
-
-  final JobSourceEnum source;
-  final List<JobEntity> jobs;
-  final Failure? failure;
 }

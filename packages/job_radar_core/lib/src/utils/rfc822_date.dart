@@ -41,7 +41,9 @@ abstract final class Rfc822Date {
 
     final zone = match.group(7);
 
-    if (zone == null || !RegExp(r'^[+-]\d{4}$').hasMatch(zone)) {
+    final isNumericZone = zone != null && RegExp(r'^[+-]\d{4}$').hasMatch(zone);
+
+    if (zone == null || isNumericZone == false) {
       return utc;
     }
 

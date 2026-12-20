@@ -35,21 +35,23 @@ class _AddJobPageState extends State<AddJobPage> {
     return store.missingFields.contains(field) ? context.l10n.required : null;
   }
 
-  Future<void> onPickDate(DateTime current) async {
-    final picked = await showDatePicker(
+  Future<void> onPickDate(DateTime currentDate) async {
+    final pickedDate = await showDatePicker(
       context: context,
-      initialDate: current,
+      initialDate: currentDate,
       firstDate: DateTime(2020),
       lastDate: DateTime.now(),
     );
 
-    if (picked != null) {
-      controller.setDate(picked);
+    if (pickedDate != null) {
+      controller.setDate(pickedDate);
     }
   }
 
   Future<void> onSave() async {
-    if (!controller.validate()) {
+    final isValid = controller.validate();
+
+    if (isValid == false) {
       return;
     }
 

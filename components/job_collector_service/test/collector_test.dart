@@ -30,13 +30,16 @@ class FakeSource extends JobSourceDatasource {
   }
 }
 
-class FakeStore implements CloudJobStore {
+class FakeDatasource implements CloudJobDatasource {
   RadarState state = const RadarState();
   final saved = <List<JobEntity>>[];
   Set<JobSourceEnum>? answered;
 
   @override
   FirestoreClient get firestore => throw UnimplementedError();
+
+  @override
+  Duration get newestOnlyLifetime => const Duration(days: 30);
 
   @override
   Future<RadarState> loadState() async => state;
@@ -50,12 +53,12 @@ class FakeStore implements CloudJobStore {
       state = state.copyWith(lastRun: () => run);
 
   @override
-  Future<void> requestRun(DateTime at) async =>
-      state = state.copyWith(runRequestedAt: () => at);
+  Future<void> requestRun(DateTime requestedAt) async =>
+      state = state.copyWith(runRequestedAt: () => requestedAt);
 
   @override
-  Future<void> setPaused({required bool paused}) async =>
-      state = state.copyWith(isPaused: paused);
+  Future<void> setPaused({required bool isPaused}) async =>
+      state = state.copyWith(isPaused: isPaused);
 
   @override
   Future<int> saveResult(
@@ -72,17 +75,17 @@ class FakeStore implements CloudJobStore {
 }
 
 void main() {
-  late FakeStore store;
+  late FakeDatasource datasource;
   late FakeSource source;
   late DateTime now;
   late Collector collector;
 
   setUp(() {
-    store = FakeStore();
+    datasource = FakeDatasource();
     source = FakeSource();
     now = DateTime.utc(2026, 12, 6, 8);
     collector = Collector(
-      store: store,
+      datasource: datasource,
       service: JobSearchService([source]),
       random: Random(1),
       clock: () => now,
@@ -116,8 +119,8 @@ void main() {
         );
       }
 
-      expect(store.answered, {JobSourceEnum.remotive});
-      expect(store.state.lastRun?.foundJobs, 1);
+      expect(datasource.answered, {JobSourceEnum.remotive});
+      expect(datasource.state.lastRun?.foundJobs, 1);
     },
   );
 
@@ -127,7 +130,7 @@ void main() {
     'then only the requested check runs',
     () async {
       await collector.collectIfDue();
-      store.state = store.state.copyWith(isPaused: true);
+      datasource.state = datasource.state.copyWith(isPaused: true);
 
       now = now.add(const Duration(hours: 13));
       expect(await collector.collectIfDue(), isNull);
@@ -136,7 +139,7 @@ void main() {
       final run = await collector.collectIfDue();
 
       expect(run?.trigger, RunTriggerEnum.manual);
-      expect(store.state.hasPendingRequest, isFalse);
+      expect(datasource.state.hasPendingRequest, isFalse);
       expect(source.calls, 2);
     },
   );
@@ -148,21 +151,21 @@ void main() {
     () async {
       final firstRunAt = now;
       await collector.collectIfDue();
-      final scheduled = collector.nextCheckAt(store.state);
+      final scheduled = collector.nextCheckAt(datasource.state);
 
-      await collector.setPaused(paused: true);
-      expect(collector.nextCheckAt(store.state), isNull);
+      await collector.setPaused(isPaused: true);
+      expect(collector.nextCheckAt(datasource.state), isNull);
 
       now = now.add(const Duration(minutes: 10));
       await collector.requestRun();
       expect(
-        collector.nextCheckAt(store.state),
+        collector.nextCheckAt(datasource.state),
         firstRunAt.add(const Duration(hours: 1)),
       );
 
-      store.state = store.state.copyWith(runRequestedAt: () => null);
-      await collector.setPaused(paused: false);
-      expect(collector.nextCheckAt(store.state), scheduled);
+      datasource.state = datasource.state.copyWith(runRequestedAt: () => null);
+      await collector.setPaused(isPaused: false);
+      expect(collector.nextCheckAt(datasource.state), scheduled);
       expect(scheduled, isNotNull);
     },
   );

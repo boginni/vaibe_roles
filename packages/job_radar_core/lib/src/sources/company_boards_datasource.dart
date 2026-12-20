@@ -1,14 +1,14 @@
 import 'package:dio/dio.dart';
 
-import '../entities/company_board_entity.dart';
-import '../entities/job_entity.dart';
-import '../enums/company_board_provider_enum.dart';
-import '../enums/job_source_enum.dart';
-import '../params/search_jobs_params_entity.dart';
-import '../models/ashby_job_model.dart';
-import '../models/greenhouse_job_model.dart';
-import '../models/lever_job_model.dart';
-import '../models/recruitee_job_model.dart';
+import '../dto/entities/company_board_entity.dart';
+import '../dto/entities/job_entity.dart';
+import '../dto/enums/company_board_provider_enum.dart';
+import '../dto/enums/job_source_enum.dart';
+import '../dto/params/search_jobs_params_entity.dart';
+import '../dto/models/ashby_job_model.dart';
+import '../dto/models/greenhouse_job_model.dart';
+import '../dto/models/lever_job_model.dart';
+import '../dto/models/recruitee_job_model.dart';
 import 'job_source_datasource.dart';
 
 class CompanyBoardsDatasource extends JobSourceDatasource {
@@ -23,8 +23,9 @@ class CompanyBoardsDatasource extends JobSourceDatasource {
   @override
   JobSourceEnum get source => JobSourceEnum.companyBoards;
 
-  // A dead board (company switched ATS) must not hide the others; the source
-  // only fails when every board fails.
+  /// Searches every board in [boards], failing only when all of them fail.
+  ///
+  /// QUIRK: a dead board (company switched ATS) must not hide the others.
   @override
   Future<List<JobEntity>> search(SearchJobsParamsEntity params) async {
     Object? lastError;

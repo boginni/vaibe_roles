@@ -11,17 +11,17 @@ abstract interface class JobTrackingRepository {
 
   Future<Result<TrackedJobEntity>> setSaved(
     JobEntity job, {
-    required bool saved,
+    required bool isSaved,
   });
 
   Future<Result<TrackedJobEntity>> setApplied(
     JobEntity job, {
-    required bool applied,
+    required bool isApplied,
   });
 
   Future<Result<TrackedJobEntity>> setDismissed(
     JobEntity job, {
-    required bool dismissed,
+    required bool isDismissed,
   });
 
   Future<Result<TrackedJobEntity>> addCustomJob(

@@ -1,6 +1,6 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 
-import '../enums/job_source_enum.dart';
+import '../dto/enums/job_source_enum.dart';
 
 class AllJobSourcesFailedFailure extends Failure {
   const AllJobSourcesFailedFailure(this.failures, super.stackTrace);

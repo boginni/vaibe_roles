@@ -1,9 +1,11 @@
 import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 
-import '../../shell/shell_routes.dart';
+import '../../shell/shell_route.dart';
 
-// A page opened from its own link has nothing to go back to.
+/// A back button that goes to [ShellRoute] when nothing is behind.
+///
+/// QUIRK: a page opened from its own link has nothing to go back to.
 class HomeButtonWidget extends StatelessWidget {
   const HomeButtonWidget({super.key});
 

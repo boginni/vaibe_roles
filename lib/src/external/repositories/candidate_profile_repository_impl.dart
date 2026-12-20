@@ -13,8 +13,14 @@ class CandidateProfileRepositoryImpl implements CandidateProfileRepository {
 
   @override
   Future<Result<CandidateProfile>> getProfile() async {
+    final userResult = await auth.requireUser();
+
+    if (userResult.isFailure) {
+      return Result.failure(userResult.failure);
+    }
+
     try {
-      return Result.success(await cloud.get(await _uid()));
+      return Result.success(await cloud.get(userResult.success.uid));
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }
@@ -22,22 +28,18 @@ class CandidateProfileRepositoryImpl implements CandidateProfileRepository {
 
   @override
   Future<Result<void>> saveProfile(CandidateProfile profile) async {
+    final userResult = await auth.requireUser();
+
+    if (userResult.isFailure) {
+      return Result.failure(userResult.failure);
+    }
+
     try {
-      await cloud.put(await _uid(), profile);
+      await cloud.put(userResult.success.uid, profile);
 
       return const Result.success();
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }
-  }
-
-  Future<String> _uid() async {
-    final result = await auth.requireUser();
-
-    if (result.isFailure) {
-      result.failure.throwError();
-    }
-
-    return result.success.uid;
   }
 }

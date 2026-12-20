@@ -17,9 +17,16 @@ class TrackedJobRecord {
   final DateTime? appliedAt;
   final DateTime? dismissedAt;
 
+  bool get isEmpty {
+    return seenAt == null &&
+        savedAt == null &&
+        appliedAt == null &&
+        dismissedAt == null;
+  }
+
   factory TrackedJobRecord.fromFields(Map<String, Object?> fields) {
-    DateTime? date(String key) =>
-        fields[key] is DateTime ? fields[key]! as DateTime : null;
+    DateTime? date(String fieldName) =>
+        fields[fieldName] is DateTime ? fields[fieldName]! as DateTime : null;
 
     final job = fields['job'];
 
@@ -36,7 +43,7 @@ class TrackedJobRecord {
 
   Map<String, Object?> toFields() {
     return {
-      'job': JobFields.toFields(job, withDescription: false),
+      'job': JobFields.toFields(job, shouldIncludeDescription: false),
       'seenAt': seenAt?.toUtc(),
       'savedAt': savedAt?.toUtc(),
       'appliedAt': appliedAt?.toUtc(),

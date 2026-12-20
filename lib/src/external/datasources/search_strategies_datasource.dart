@@ -5,7 +5,7 @@ class SearchStrategiesDatasource {
   const SearchStrategiesDatasource();
 
   Future<List<SearchStrategyEntity>> getStrategies(String keyword) async {
-    final q = Uri.encodeQueryComponent(keyword);
+    final encodedKeyword = Uri.encodeQueryComponent(keyword);
     final slug = Uri.encodeComponent(
       keyword.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '-'),
     );
@@ -42,39 +42,55 @@ class SearchStrategiesDatasource {
       s(
         'LinkedIn: last 7 days',
         big,
-        'https://www.linkedin.com/jobs/search/?keywords=$q&f_TPR=r604800',
+        'https://www.linkedin.com/jobs/search/?keywords=$encodedKeyword&f_TPR=r604800',
       ),
       s(
         'LinkedIn: remote, Brazil',
         big,
-        'https://www.linkedin.com/jobs/search/?keywords=$q&location=Brazil&f_WT=2',
+        'https://www.linkedin.com/jobs/search/?keywords=$encodedKeyword&location=Brazil&f_WT=2',
       ),
       s(
         'LinkedIn: remote, worldwide',
         big,
-        'https://www.linkedin.com/jobs/search/?keywords=$q&location=Worldwide&f_WT=2',
+        'https://www.linkedin.com/jobs/search/?keywords=$encodedKeyword&location=Worldwide&f_WT=2',
       ),
-      s('Indeed Brasil', big, 'https://br.indeed.com/jobs?q=$q&fromage=7'),
-      s('Indeed (remote)', big, 'https://www.indeed.com/jobs?q=$q&l=Remote'),
+      s(
+        'Indeed Brasil',
+        big,
+        'https://br.indeed.com/jobs?q=$encodedKeyword&fromage=7',
+      ),
+      s(
+        'Indeed (remote)',
+        big,
+        'https://www.indeed.com/jobs?q=$encodedKeyword&l=Remote',
+      ),
       s(
         'Glassdoor',
         big,
-        'https://www.glassdoor.com.br/Vaga/vagas.htm?sc.keyword=$q',
+        'https://www.glassdoor.com.br/Vaga/vagas.htm?sc.keyword=$encodedKeyword',
       ),
       s(
         'Google Jobs',
         big,
-        'https://www.google.com/search?ibp=htl;jobs&q=$q+developer',
+        'https://www.google.com/search?ibp=htl;jobs&q=$encodedKeyword+developer',
       ),
-      s('Gupy', br, 'https://portal.gupy.io/job-search/term=$q'),
+      s('Gupy', br, 'https://portal.gupy.io/job-search/term=$encodedKeyword'),
       s('Programathor', br, 'https://programathor.com.br/jobs-$slug'),
-      s('GeekHunter', br, 'https://www.geekhunter.com.br/vagas?search=$q'),
-      s('Coodesh', br, 'https://coodesh.com/vagas?q=$q'),
-      s('Remotar', br, 'https://remotar.com.br/search/jobs?q=$q'),
-      s('Trampos', br, 'https://trampos.co/oportunidades?tr=$q'),
+      s(
+        'GeekHunter',
+        br,
+        'https://www.geekhunter.com.br/vagas?search=$encodedKeyword',
+      ),
+      s('Coodesh', br, 'https://coodesh.com/vagas?q=$encodedKeyword'),
+      s('Remotar', br, 'https://remotar.com.br/search/jobs?q=$encodedKeyword'),
+      s('Trampos', br, 'https://trampos.co/oportunidades?tr=$encodedKeyword'),
       s('Vagas.com', br, 'https://www.vagas.com.br/vagas-de-$slug'),
       s('Catho', br, 'https://www.catho.com.br/vagas/$slug/'),
-      s('InfoJobs', br, 'https://www.infojobs.com.br/empregos.aspx?palabra=$q'),
+      s(
+        'InfoJobs',
+        br,
+        'https://www.infojobs.com.br/empregos.aspx?palabra=$encodedKeyword',
+      ),
       s(
         'GitHub: Brazilian job repos',
         br,
@@ -90,46 +106,74 @@ class SearchStrategiesDatasource {
       s(
         'We Work Remotely',
         remote,
-        'https://weworkremotely.com/remote-jobs/search?term=$q',
+        'https://weworkremotely.com/remote-jobs/search?term=$encodedKeyword',
       ),
       s('Remote OK', remote, 'https://remoteok.com/remote-$slug-jobs'),
-      s('Remotive', remote, 'https://remotive.com/remote-jobs?search=$q'),
-      s('Himalayas', remote, 'https://himalayas.app/jobs?q=$q'),
-      s('Get on Board (LATAM)', remote, 'https://www.getonbrd.com/jobs?q=$q'),
+      s(
+        'Remotive',
+        remote,
+        'https://remotive.com/remote-jobs?search=$encodedKeyword',
+      ),
+      s('Himalayas', remote, 'https://himalayas.app/jobs?q=$encodedKeyword'),
+      s(
+        'Get on Board (LATAM)',
+        remote,
+        'https://www.getonbrd.com/jobs?q=$encodedKeyword',
+      ),
       s(
         'Wellfound (startups)',
         remote,
         'https://wellfound.com/role/r/$slug-developer',
       ),
-      s('Jobgether', remote, 'https://jobgether.com/remote-jobs?search=$q'),
-      s('Landing.jobs (Europe)', remote, 'https://landing.jobs/jobs?q=$q'),
+      s(
+        'Jobgether',
+        remote,
+        'https://jobgether.com/remote-jobs?search=$encodedKeyword',
+      ),
+      s(
+        'Landing.jobs (Europe)',
+        remote,
+        'https://landing.jobs/jobs?q=$encodedKeyword',
+      ),
       s(
         'Relocate.me (relocation)',
         remote,
-        'https://relocate.me/search?query=$q',
+        'https://relocate.me/search?query=$encodedKeyword',
       ),
-      s('EU Remote Jobs', remote, 'https://euremotejobs.com/?s=$q'),
+      s(
+        'EU Remote Jobs',
+        remote,
+        'https://euremotejobs.com/?s=$encodedKeyword',
+      ),
       s(
         'Welcome to the Jungle',
         remote,
-        'https://www.welcometothejungle.com/en/jobs?query=$q',
+        'https://www.welcometothejungle.com/en/jobs?query=$encodedKeyword',
       ),
-      s('Arbeitnow (Germany)', remote, 'https://www.arbeitnow.com/?search=$q'),
+      s(
+        'Arbeitnow (Germany)',
+        remote,
+        'https://www.arbeitnow.com/?search=$encodedKeyword',
+      ),
       s('Arc.dev', talent, 'https://arc.dev/remote-jobs/$slug'),
-      s('Torre', talent, 'https://torre.ai/search/jobs?q=$q'),
+      s('Torre', talent, 'https://torre.ai/search/jobs?q=$encodedKeyword'),
       s('Turing', talent, 'https://www.turing.com/jobs'),
       s('Revelo', talent, 'https://www.revelo.com.br/vagas'),
       s('Lemon.io', talent, 'https://www.lemon.io/for-developers'),
-      s('Workana (freelance)', talent, 'https://www.workana.com/jobs?query=$q'),
+      s(
+        'Workana (freelance)',
+        talent,
+        'https://www.workana.com/jobs?query=$encodedKeyword',
+      ),
       s(
         '99Freelas (freelance)',
         talent,
-        'https://www.99freelas.com.br/projects?q=$q',
+        'https://www.99freelas.com.br/projects?q=$encodedKeyword',
       ),
       s(
         'Upwork (freelance)',
         talent,
-        'https://www.upwork.com/nx/search/jobs/?q=$q',
+        'https://www.upwork.com/nx/search/jobs/?q=$encodedKeyword',
       ),
       s(
         'LinkedIn posts: "hiring"',
@@ -162,7 +206,7 @@ class SearchStrategiesDatasource {
       s(
         'HN: Who is hiring? threads',
         social,
-        'https://hn.algolia.com/?dateRange=pastMonth&type=comment&query=$q',
+        'https://hn.algolia.com/?dateRange=pastMonth&type=comment&query=$encodedKeyword',
       ),
       s('Greenhouse boards', ats, google('site:boards.greenhouse.io $keyword')),
       s(

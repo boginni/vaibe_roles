@@ -1,12 +1,8 @@
-import 'package:app_design_system/app_design_system.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/search_strategy_entity.dart';
-import '../../../domain/dto/enums/search_strategy_category_enum.dart';
-import '../../../domain/environment.dart';
-import '../../app/extensions/context_extensions.dart';
-import '../components/strategy_category_header_widget.dart';
+import '../components/strategies_success_component.dart';
 import '../controllers/strategies_controller.dart';
 import '../controllers/strategies_store.dart';
 
@@ -51,37 +47,6 @@ class _StrategiesPageState extends State<StrategiesPage> {
     }
   }
 
-  (String, String) categoryTexts(SearchStrategyCategoryEnum category) {
-    final l10n = context.l10n;
-
-    return switch (category) {
-      SearchStrategyCategoryEnum.bigBoards => (
-        l10n.big_job_boards,
-        l10n.big_job_boards_tip,
-      ),
-      SearchStrategyCategoryEnum.brazil => (
-        l10n.brazilian_job_boards,
-        l10n.brazilian_job_boards_tip,
-      ),
-      SearchStrategyCategoryEnum.remoteAndInternational => (
-        l10n.remote_and_international_boards,
-        l10n.remote_and_international_boards_tip,
-      ),
-      SearchStrategyCategoryEnum.talentMarketplaces => (
-        l10n.talent_marketplaces,
-        l10n.talent_marketplaces_tip,
-      ),
-      SearchStrategyCategoryEnum.communitiesAndSocial => (
-        l10n.communities_and_social_posts,
-        l10n.communities_and_social_posts_tip,
-      ),
-      SearchStrategyCategoryEnum.companyCareerPages => (
-        l10n.company_career_pages,
-        l10n.company_career_pages_tip,
-      ),
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -103,51 +68,14 @@ class _StrategiesPageState extends State<StrategiesPage> {
               ),
             ),
             StrategiesStoreSuccessState(:final strategies, :final keyword) =>
-              _buildSuccess(strategies, keyword),
+              StrategiesSuccessComponent(
+                strategies: strategies,
+                keyword: keyword,
+                onTapStrategy: onTapStrategy,
+              ),
           };
         },
       ),
-    );
-  }
-
-  Widget _buildSuccess(List<SearchStrategyEntity> strategies, String keyword) {
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Text(
-            context.l10n.strategies_intro_x(keyword),
-            style: context.textTheme.bodyMedium,
-          ),
-        ),
-        for (final category in SearchStrategyCategoryEnum.values) ...[
-          if (strategies.any((e) => e.category == category)) ...[
-            StrategyCategoryHeaderWidget(
-              title: categoryTexts(category).$1,
-              tip: categoryTexts(category).$2,
-            ),
-            for (final strategy in strategies.where(
-              (e) => e.category == category,
-            ))
-              ListTile(
-                leading: FaviconImage(
-                  url: strategy.iconUrl,
-                  size: 28,
-                  proxyUrl: Environment.faviconProxy,
-                ),
-                title: Text(strategy.name),
-                subtitle: Text(
-                  Uri.tryParse(strategy.url)?.host ?? strategy.url,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                trailing: const Icon(Icons.open_in_new, size: 18),
-                onTap: () => onTapStrategy(strategy),
-              ),
-          ],
-        ],
-      ],
     );
   }
 }

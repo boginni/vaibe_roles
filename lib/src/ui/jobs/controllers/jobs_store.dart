@@ -5,14 +5,14 @@ import 'package:job_radar_core/job_radar_core.dart';
 
 import '../../../domain/dto/entities/tracked_job_entity.dart';
 
-import 'jobs_filters.dart';
+import 'jobs_filters_params.dart';
 
 class JobsStore extends ChangeNotifier
     implements ValueListenable<JobsStoreState> {
   final searchController = TextEditingController();
 
   JobsStoreState _state = JobsStoreState.initial();
-  JobsFilters _filters = const JobsFilters();
+  JobsFiltersParams _filters = const JobsFiltersParams();
 
   JobsStoreState get state => _state;
 
@@ -21,9 +21,9 @@ class JobsStore extends ChangeNotifier
     notifyListeners();
   }
 
-  JobsFilters get filters => _filters;
+  JobsFiltersParams get filters => _filters;
 
-  set filters(JobsFilters value) {
+  set filters(JobsFiltersParams value) {
     _filters = value;
     notifyListeners();
   }
@@ -85,7 +85,7 @@ class JobsStoreSuccessState extends JobsStoreState {
     );
   }
 
-  List<JobEntity> visibleJobs(JobsFilters filters) => result.jobs
+  List<JobEntity> visibleJobs(JobsFiltersParams filters) => result.jobs
       .where((job) => filters.matches(job, tracked[job.id]))
       .toList();
 }

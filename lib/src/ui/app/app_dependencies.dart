@@ -7,7 +7,7 @@ import 'package:job_radar_cloud/job_radar_cloud.dart';
 import 'package:job_radar_core/job_radar_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../domain/environment.dart';
+import '../../domain/environment_settings.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/candidate_profile_repository.dart';
 import '../../domain/repositories/device_runtime_repository.dart';
@@ -33,10 +33,12 @@ class AppDependencies {
   static final GetIt _app = GetIt.asNewInstance();
 
   static void init() {
-    _init(_app);
+    _registerAll(_app);
   }
 
-  static void _init(GetIt i) {
+  static void _registerAll(GetIt locator) {
+    const environment = EnvironmentSettings();
+
     final preferences = SharedPreferencesAsync();
 
     final settings = Settings(
@@ -47,17 +49,13 @@ class AppDependencies {
       plugins: const [AppearanceSettings()],
     );
 
-    i.registerSingleton(settings);
+    locator.registerSingleton(settings);
 
-    // --
+    locator.registerFactory(() => const DeviceRuntimeDatasource());
 
-    i.registerFactory(() => const DeviceRuntimeDatasource());
-
-    i.registerFactory<DeviceRuntimeRepository>(
-      () => DeviceRuntimeRepositoryImpl(i.get()),
+    locator.registerFactory<DeviceRuntimeRepository>(
+      () => DeviceRuntimeRepositoryImpl(locator.get()),
     );
-
-    // --
 
     final auth = createFirebaseAuthAdapter(
       Dio(),
@@ -65,60 +63,54 @@ class AppDependencies {
         preferences,
         PreferencesAuthSessionDatasource(preferences),
       ),
-      settings: const FirebaseAuthSettingsEntity(
-        apiKey: Environment.firebaseApiKey,
-        emulatorHost: Environment.authEmulatorHost,
+      settings: FirebaseAuthSettingsEntity(
+        apiKey: environment.firebaseApiKey,
+        emulatorHost: environment.authEmulatorHost,
       ),
       languageCode: () => settings.get(AppearanceSettings.language) ?? '',
     );
 
-    i.registerSingleton(auth);
+    locator.registerSingleton(auth);
 
-    i.registerSingleton(
+    locator.registerSingleton(
       FirestoreClient(
         Dio(),
-        projectId: Environment.firebaseProjectId,
-        emulatorHost: Environment.firestoreEmulatorHost,
+        projectId: environment.firebaseProjectId,
+        emulatorHost: environment.firestoreEmulatorHost,
         tokenProvider: () => _accessToken(auth.session),
       ),
     );
 
-    i.registerFactory<AuthRepository>(() => AuthRepositoryImpl(auth.session));
-
-    // --
-
-    i.registerFactory(() => CloudJobsDatasource(i.get()));
-
-    i.registerFactory<RadarRepository>(
-      () => RadarRepositoryImpl(i.get(), i.get()),
+    locator.registerFactory<AuthRepository>(
+      () => AuthRepositoryImpl(auth.session),
     );
 
-    i.registerFactory<JobsRepository>(
-      () => JobsRepositoryImpl(const JobSearchService([]), i.get()),
+    locator.registerFactory(() => CloudJobsDatasource(locator.get()));
+
+    locator.registerFactory<RadarRepository>(
+      () => RadarRepositoryImpl(locator.get(), locator.get()),
     );
 
-    // --
-
-    i.registerFactory(() => CloudTrackingDatasource(i.get()));
-
-    i.registerFactory<JobTrackingRepository>(
-      () => JobTrackingRepositoryImpl(i.get(), i.get()),
+    locator.registerFactory<JobsRepository>(
+      () => JobsRepositoryImpl(const JobSearchService([]), locator.get()),
     );
 
-    // --
+    locator.registerFactory(() => CloudTrackingDatasource(locator.get()));
 
-    i.registerFactory(() => CloudProfileDatasource(i.get()));
-
-    i.registerFactory<CandidateProfileRepository>(
-      () => CandidateProfileRepositoryImpl(i.get(), i.get()),
+    locator.registerFactory<JobTrackingRepository>(
+      () => JobTrackingRepositoryImpl(locator.get(), locator.get()),
     );
 
-    // --
+    locator.registerFactory(() => CloudProfileDatasource(locator.get()));
 
-    i.registerFactory(() => const SearchStrategiesDatasource());
+    locator.registerFactory<CandidateProfileRepository>(
+      () => CandidateProfileRepositoryImpl(locator.get(), locator.get()),
+    );
 
-    i.registerFactory<SearchStrategiesRepository>(
-      () => SearchStrategiesRepositoryImpl(i.get()),
+    locator.registerFactory(() => const SearchStrategiesDatasource());
+
+    locator.registerFactory<SearchStrategiesRepository>(
+      () => SearchStrategiesRepositoryImpl(locator.get()),
     );
   }
 

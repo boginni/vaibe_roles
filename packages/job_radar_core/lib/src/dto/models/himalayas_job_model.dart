@@ -1,7 +1,7 @@
 import '../entities/job_entity.dart';
 import '../enums/job_source_enum.dart';
-import '../utils/html_to_text.dart';
-import '../utils/json_reader.dart';
+import '../../utils/html_to_text.dart';
+import '../../utils/json_reader.dart';
 
 class HimalayasJobModel extends JobEntity {
   const HimalayasJobModel({

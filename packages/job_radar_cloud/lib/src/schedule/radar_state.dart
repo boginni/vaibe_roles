@@ -28,10 +28,10 @@ class RadarState {
   final RadarRun? lastRun;
 
   bool get hasPendingRequest {
-    final requested = runRequestedAt;
-    final last = lastRunAt;
+    final requestedAt = runRequestedAt;
+    final ranAt = lastRunAt;
 
-    return requested != null && (last == null || requested.isAfter(last));
+    return requestedAt != null && (ranAt == null || requestedAt.isAfter(ranAt));
   }
 
   RadarState copyWith({
@@ -55,7 +55,7 @@ class RadarState {
   }
 
   factory RadarState.fromFields(Map<String, Object?> fields) {
-    DateTime? date(String key) => fields[key] as DateTime?;
+    DateTime? date(String fieldName) => fields[fieldName] as DateTime?;
 
     final lastRun = fields['lastRun'];
 

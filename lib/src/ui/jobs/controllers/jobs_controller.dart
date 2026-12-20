@@ -7,7 +7,7 @@ import '../../../domain/dto/entities/tracked_job_entity.dart';
 import '../../../domain/repositories/device_runtime_repository.dart';
 import '../../../domain/repositories/job_tracking_repository.dart';
 import '../../../domain/repositories/jobs_repository.dart';
-import 'jobs_filters.dart';
+import 'jobs_filters_params.dart';
 import 'jobs_store.dart';
 import 'radar_status_controller.dart';
 
@@ -33,10 +33,11 @@ class JobsController {
       store.state = JobsStoreState.loading();
     }
 
-    final (jobsResult, trackedResult) = await (
-      jobsRepository.searchJobs(const SearchJobsParamsEntity()),
-      trackingRepository.getTrackedJobs(),
-    ).wait;
+    final pendingJobsResult = jobsRepository.searchJobs(
+      const SearchJobsParamsEntity(),
+    );
+    final trackedResult = await trackingRepository.getTrackedJobs();
+    final jobsResult = await pendingJobsResult;
 
     for (final result in [jobsResult, trackedResult]) {
       if (result.isFailure) {
@@ -62,16 +63,16 @@ class JobsController {
       result.failure.throwError();
     }
 
-    final current = store.state;
+    final currentState = store.state;
 
-    if (current is JobsStoreSuccessState) {
-      store.state = current.copyWith(tracked: result.success);
+    if (currentState is JobsStoreSuccessState) {
+      store.state = currentState.copyWith(tracked: result.success);
     }
   }
 
   Future<Result<void>> checkNow() => radarStatusController.checkNow();
 
-  void updateFilters(JobsFilters filters) {
+  void updateFilters(JobsFiltersParams filters) {
     store.filters = filters;
   }
 
@@ -82,24 +83,24 @@ class JobsController {
 
   void clearFilters() {
     store.searchController.clear();
-    updateFilters(const JobsFilters());
+    updateFilters(const JobsFiltersParams());
   }
 
   Future<Result<void>> openJob(JobEntity job) async {
-    final opened = await runtimeRepository.openUrl(job.url);
+    final openResult = await runtimeRepository.openUrl(job.url);
 
-    if (opened.isFailure) {
-      return opened;
+    if (openResult.isFailure) {
+      return openResult;
     }
 
-    return _track(trackingRepository.markSeen(job), job.id);
+    return _trackJob(trackingRepository.markSeen(job), job.id);
   }
 
   Future<Result<void>> toggleSaved(JobEntity job) {
     final isSaved = _trackedOf(job)?.isSaved ?? false;
 
-    return _track(
-      trackingRepository.setSaved(job, saved: !isSaved),
+    return _trackJob(
+      trackingRepository.setSaved(job, isSaved: !isSaved),
       job.id,
     );
   }
@@ -107,8 +108,8 @@ class JobsController {
   Future<Result<void>> toggleApplied(JobEntity job) {
     final isApplied = _trackedOf(job)?.isApplied ?? false;
 
-    return _track(
-      trackingRepository.setApplied(job, applied: !isApplied),
+    return _trackJob(
+      trackingRepository.setApplied(job, isApplied: !isApplied),
       job.id,
     );
   }
@@ -116,19 +117,21 @@ class JobsController {
   Future<Result<void>> toggleDismissed(JobEntity job) {
     final isDismissed = _trackedOf(job)?.isDismissed ?? false;
 
-    return _track(
-      trackingRepository.setDismissed(job, dismissed: !isDismissed),
+    return _trackJob(
+      trackingRepository.setDismissed(job, isDismissed: !isDismissed),
       job.id,
     );
   }
 
   TrackedJobEntity? _trackedOf(JobEntity job) {
-    final current = store.state;
+    final currentState = store.state;
 
-    return current is JobsStoreSuccessState ? current.tracked[job.id] : null;
+    return currentState is JobsStoreSuccessState
+        ? currentState.tracked[job.id]
+        : null;
   }
 
-  Future<Result<void>> _track(
+  Future<Result<void>> _trackJob(
     Future<Result<TrackedJobEntity>> request,
     String jobId,
   ) async {
@@ -138,12 +141,13 @@ class JobsController {
       return Result.failure(result.failure);
     }
 
-    final current = store.state;
+    final currentState = store.state;
 
-    if (current is JobsStoreSuccessState) {
+    if (currentState is JobsStoreSuccessState) {
       final updated = result.success;
-      store.state = current.copyWith(
-        tracked: {...current.tracked, jobId: updated}
+
+      store.state = currentState.copyWith(
+        tracked: {...currentState.tracked, jobId: updated}
           ..removeWhere((key, value) => value.isEmpty),
       );
     }

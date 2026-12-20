@@ -28,12 +28,12 @@ class FakeCloudJobs extends Fake implements CloudJobsDatasource {
   Future<bool> isOwner(String uid) async => owner;
 
   @override
-  Future<void> requestRun(DateTime at) async =>
-      state = state.copyWith(runRequestedAt: () => at);
+  Future<void> requestRun(DateTime requestedAt) async =>
+      state = state.copyWith(runRequestedAt: () => requestedAt);
 
   @override
-  Future<void> setPaused({required bool paused}) async =>
-      state = state.copyWith(isPaused: paused);
+  Future<void> setPaused({required bool isPaused}) async =>
+      state = state.copyWith(isPaused: isPaused);
 }
 
 void main() {
@@ -94,7 +94,7 @@ void main() {
       );
 
       final requested = await repository.requestCheck();
-      final paused = await repository.setPaused(paused: true);
+      final paused = await repository.setPaused(isPaused: true);
 
       expect(requested.success.hasPendingRequest, isTrue);
       expect(paused.success.isPaused, isTrue);

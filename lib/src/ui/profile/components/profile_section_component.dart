@@ -23,13 +23,14 @@ class ProfileSectionComponent extends StatelessWidget {
       spacing: 12,
       children: [
         Text(title, style: context.textTheme.titleMedium),
+
         for (final field in fields)
           TextField(
             controller: controllers[field],
             keyboardType: _keyboardType(field),
             minLines: field == ProfileFieldEnum.coverLetter ? 4 : 1,
             maxLines: field == ProfileFieldEnum.coverLetter ? 12 : 1,
-            decoration: InputDecoration(labelText: _label(context, field)),
+            decoration: InputDecoration(labelText: _fieldLabel(context, field)),
           ),
       ],
     );
@@ -47,7 +48,7 @@ class ProfileSectionComponent extends StatelessWidget {
     };
   }
 
-  String _label(BuildContext context, ProfileFieldEnum field) {
+  String _fieldLabel(BuildContext context, ProfileFieldEnum field) {
     final l10n = context.l10n;
 
     return switch (field) {

@@ -16,4 +16,15 @@ class AddCustomJobParamsEntity {
   final String location;
   final CustomJobStatusEnum status;
   final DateTime date;
+
+  String get normalizedUrl {
+    final trimmedUrl = url.trim();
+    final hasScheme = trimmedUrl.startsWith(RegExp('https?://'));
+
+    if (trimmedUrl.isEmpty || hasScheme) {
+      return trimmedUrl;
+    }
+
+    return 'https://$trimmedUrl';
+  }
 }

@@ -22,7 +22,10 @@ class RunSchedule {
       return null;
     }
 
-    return _latest(cycleStart.add(regularInterval), nextAllowedRunAt(state));
+    return _latestTime(
+      cycleStart.add(regularInterval),
+      nextAllowedRunAt(state),
+    );
   }
 
   DateTime? nextRandomRunAt(RadarState state) {
@@ -33,7 +36,7 @@ class RunSchedule {
       return null;
     }
 
-    final effective = _latest(random, nextAllowedRunAt(state));
+    final effective = _latestTime(random, nextAllowedRunAt(state));
 
     if (effective.isAfter(nextRegular.subtract(minimumGap))) {
       return null;
@@ -45,11 +48,13 @@ class RunSchedule {
   bool canRunManually(RadarState state, DateTime now) {
     final allowed = nextAllowedRunAt(state);
 
-    return allowed == null || !now.isBefore(allowed);
+    return allowed == null || now.isBefore(allowed) == false;
   }
 
   RunTriggerEnum? dueTrigger(RadarState state, DateTime now) {
-    if (state.hasPendingRequest && canRunManually(state, now)) {
+    final isRequestAllowed = canRunManually(state, now);
+
+    if (state.hasPendingRequest && isRequestAllowed) {
       return RunTriggerEnum.manual;
     }
 
@@ -62,14 +67,16 @@ class RunSchedule {
     }
 
     final regular = nextRegularRunAt(state);
+    final isRegularDue = regular != null && now.isBefore(regular) == false;
 
-    if (regular != null && !now.isBefore(regular)) {
+    if (isRegularDue) {
       return RunTriggerEnum.regular;
     }
 
     final random = nextRandomRunAt(state);
+    final isRandomDue = random != null && now.isBefore(random) == false;
 
-    if (random != null && !now.isBefore(random)) {
+    if (isRandomDue) {
       return RunTriggerEnum.random;
     }
 
@@ -106,11 +113,11 @@ class RunSchedule {
     return cycleStart.add(minimumGap).add(offset);
   }
 
-  DateTime _latest(DateTime a, DateTime? b) {
-    if (b == null) {
-      return a;
+  DateTime _latestTime(DateTime time, DateTime? otherTime) {
+    if (otherTime == null) {
+      return time;
     }
 
-    return a.isAfter(b) ? a : b;
+    return time.isAfter(otherTime) ? time : otherTime;
   }
 }

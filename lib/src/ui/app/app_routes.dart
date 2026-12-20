@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/repositories/auth_repository.dart';
 import '../add_job/add_job_route.dart';
-import '../app/app_dependencies.dart';
 import '../auth/routes/auth_action_route.dart';
 import '../auth/routes/email_verification_route.dart';
 import '../auth/routes/one_time_code_route.dart';
@@ -14,11 +13,13 @@ import '../auth/routes/sign_in_route.dart';
 import '../auth/routes/sign_up_route.dart';
 import '../profile/profile_route.dart';
 import '../settings/settings_route.dart';
-import '../shell/shell_routes.dart';
+import '../shell/shell_route.dart';
 import '../splash/splash_route.dart';
 
 class AppRoutes {
-  AppRoutes();
+  AppRoutes(this.authRepository);
+
+  final AuthRepository authRepository;
 
   static final _signedOutPaths = {
     AuthActionRouteConfig().fullPath,
@@ -88,10 +89,9 @@ class AppRoutes {
       return null;
     }
 
-    final user = await AppDependencies.get<AuthRepository>().currentUser();
+    final userResult = await authRepository.currentUser();
+    final isSignedOut = userResult.isSuccess && userResult.success == null;
 
-    return user.isSuccess && user.success == null
-        ? SignInRoute().toPath()
-        : null;
+    return isSignedOut ? SignInRoute().toPath() : null;
   }
 }

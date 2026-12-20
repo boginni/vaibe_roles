@@ -1,58 +1,62 @@
 abstract final class FirestoreValue {
-  static Map<String, dynamic> encode(Object? value) {
-    return switch (value) {
+  static Map<String, dynamic> encode(Object? fieldValue) {
+    return switch (fieldValue) {
       null => {'nullValue': null},
-      final bool v => {'booleanValue': v},
-      final int v => {'integerValue': '$v'},
-      final double v => {'doubleValue': v},
-      final DateTime v => {'timestampValue': v.toUtc().toIso8601String()},
-      final String v => {'stringValue': v},
-      final List<Object?> v => {
-        'arrayValue': {'values': v.map(encode).toList()},
+      final bool isTrue => {'booleanValue': isTrue},
+      final int integer => {'integerValue': '$integer'},
+      final double number => {'doubleValue': number},
+      final DateTime time => {'timestampValue': time.toUtc().toIso8601String()},
+      final String text => {'stringValue': text},
+      final List<Object?> elements => {
+        'arrayValue': {'values': elements.map(encode).toList()},
       },
-      final Map<String, Object?> v => {
-        'mapValue': {'fields': encodeFields(v)},
+      final Map<String, Object?> fields => {
+        'mapValue': {'fields': encodeFields(fields)},
       },
-      _ => throw ArgumentError.value(value, 'value', 'Not a Firestore value'),
+      _ => throw ArgumentError.value(
+        fieldValue,
+        'fieldValue',
+        'Not a Firestore value',
+      ),
     };
   }
 
   static Map<String, dynamic> encodeFields(Map<String, Object?> fields) {
     return {
-      for (final entry in fields.entries) entry.key: encode(entry.value),
+      for (final field in fields.entries) field.key: encode(field.value),
     };
   }
 
-  static Object? decode(Map<String, dynamic> value) {
-    if (value.containsKey('stringValue')) {
-      return value['stringValue'] as String;
+  static Object? decode(Map<String, dynamic> encodedValue) {
+    if (encodedValue.containsKey('stringValue')) {
+      return encodedValue['stringValue'] as String;
     }
 
-    if (value.containsKey('booleanValue')) {
-      return value['booleanValue'] as bool;
+    if (encodedValue.containsKey('booleanValue')) {
+      return encodedValue['booleanValue'] as bool;
     }
 
-    if (value.containsKey('integerValue')) {
-      return int.parse('${value['integerValue']}');
+    if (encodedValue.containsKey('integerValue')) {
+      return int.parse('${encodedValue['integerValue']}');
     }
 
-    if (value.containsKey('doubleValue')) {
-      return (value['doubleValue'] as num).toDouble();
+    if (encodedValue.containsKey('doubleValue')) {
+      return (encodedValue['doubleValue'] as num).toDouble();
     }
 
-    if (value.containsKey('timestampValue')) {
-      return DateTime.parse(value['timestampValue'] as String).toUtc();
+    if (encodedValue.containsKey('timestampValue')) {
+      return DateTime.parse(encodedValue['timestampValue'] as String).toUtc();
     }
 
-    if (value.containsKey('arrayValue')) {
-      final array = value['arrayValue'] as Map<String, dynamic>;
+    if (encodedValue.containsKey('arrayValue')) {
+      final array = encodedValue['arrayValue'] as Map<String, dynamic>;
       final values = array['values'] as List? ?? const [];
 
       return values.cast<Map<String, dynamic>>().map(decode).toList();
     }
 
-    if (value.containsKey('mapValue')) {
-      final map = value['mapValue'] as Map<String, dynamic>;
+    if (encodedValue.containsKey('mapValue')) {
+      final map = encodedValue['mapValue'] as Map<String, dynamic>;
 
       return decodeFields(map['fields'] as Map<String, dynamic>? ?? const {});
     }
@@ -62,8 +66,8 @@ abstract final class FirestoreValue {
 
   static Map<String, Object?> decodeFields(Map<String, dynamic> fields) {
     return {
-      for (final entry in fields.entries)
-        entry.key: decode(entry.value as Map<String, dynamic>),
+      for (final field in fields.entries)
+        field.key: decode(field.value as Map<String, dynamic>),
     };
   }
 }

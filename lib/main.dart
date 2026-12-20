@@ -16,7 +16,10 @@ Future<void> main() async {
 
   settings.failures.listen((failure) => failure.throwError());
 
-  final controller = AppController(settings, appRoutes: AppRoutes());
+  final controller = AppController(
+    settings,
+    appRoutes: AppRoutes(AppDependencies.get()),
+  );
 
   AppDependencies.registerSingleton(controller);
 

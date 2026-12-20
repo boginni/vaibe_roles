@@ -52,24 +52,27 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<void> onSignOut(UserEntity user) async {
     if (user.isGuest) {
-      final confirmed = await showDialog<bool>(
+      final wasConfirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          content: Text(context.l10n.sign_out_of_guest_warning),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(context.l10n.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(context.l10n.sign_out),
-            ),
-          ],
-        ),
+        builder: (context) {
+          return AlertDialog(
+            content: Text(context.l10n.sign_out_of_guest_warning),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(context.l10n.cancel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(context.l10n.sign_out),
+              ),
+            ],
+          );
+        },
       );
+      final isConfirmed = wasConfirmed ?? false;
 
-      if (!(confirmed ?? false) || !mounted) {
+      if (isConfirmed == false || !mounted) {
         return;
       }
     }

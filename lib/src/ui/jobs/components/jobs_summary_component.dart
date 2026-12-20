@@ -24,14 +24,14 @@ class JobsSummaryComponent extends StatelessWidget {
           child: ListView(
             shrinkWrap: true,
             children: [
-              for (final entry in failedSources.entries)
+              for (final sourceFailure in failedSources.entries)
                 ListTile(
                   leading: const Icon(Icons.cloud_off),
                   title: Text(
-                    '${entry.key.displayName} ${context.l10n.failed}',
+                    '${sourceFailure.key.displayName} ${context.l10n.failed}',
                   ),
                   subtitle: Text(
-                    entry.value.toString(),
+                    sourceFailure.value.toString(),
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),

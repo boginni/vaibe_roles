@@ -34,7 +34,7 @@ Future<void> main(List<String> args) async {
       .toList();
 
   final collector = Collector(
-    store: CloudJobStore(
+    datasource: CloudJobDatasource(
       FirestoreClient(
         Dio(),
         projectId: projectId,
@@ -55,11 +55,11 @@ Future<void> main(List<String> args) async {
   );
 
   if (args.contains('--pause')) {
-    await collector.setPaused(paused: true);
+    await collector.setPaused(isPaused: true);
   }
 
   if (args.contains('--resume')) {
-    await collector.setPaused(paused: false);
+    await collector.setPaused(isPaused: false);
   }
 
   if (args.contains('--now')) {

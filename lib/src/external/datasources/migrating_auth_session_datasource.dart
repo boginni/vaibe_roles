@@ -3,15 +3,20 @@ import 'dart:convert';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Sessions saved before feature_auth: without this, guests would be signed
-// out for good and lose their saved jobs.
+/// A session store that still reads what came before [AuthSessionDatasource].
+///
+/// QUIRK: sessions saved before feature_auth have another shape. Without this,
+/// guests would be signed out for good and lose their saved jobs.
 class MigratingAuthSessionDatasource implements AuthSessionDatasource {
-  const MigratingAuthSessionDatasource(this.preferences, this.current);
-
-  static const oldStorageKey = 'auth_session_v1';
+  const MigratingAuthSessionDatasource(
+    this.preferences,
+    this.current, {
+    this.oldStorageKey = 'auth_session_v1',
+  });
 
   final SharedPreferencesAsync preferences;
   final AuthSessionDatasource current;
+  final String oldStorageKey;
 
   @override
   Future<String?> read() async {
@@ -27,11 +32,14 @@ class MigratingAuthSessionDatasource implements AuthSessionDatasource {
       return null;
     }
 
-    final migrated = _migrate(jsonDecode(oldSession) as Map<String, dynamic>);
-    await current.write(migrated);
+    final migratedSession = _migrateOldSession(
+      jsonDecode(oldSession) as Map<String, dynamic>,
+    );
+
+    await current.write(migratedSession);
     await preferences.remove(oldStorageKey);
 
-    return migrated;
+    return migratedSession;
   }
 
   @override
@@ -46,16 +54,18 @@ class MigratingAuthSessionDatasource implements AuthSessionDatasource {
     await preferences.remove(oldStorageKey);
   }
 
-  String _migrate(Map<String, dynamic> old) {
-    final email = old['email'] is String ? old['email'] as String : '';
+  String _migrateOldSession(Map<String, dynamic> oldSession) {
+    final email = oldSession['email'] is String
+        ? oldSession['email'] as String
+        : '';
 
     return jsonEncode({
-      'id': old['uid'],
+      'id': oldSession['uid'],
       'email': email,
       'isGuest': email.isEmpty,
-      'accessToken': old['idToken'],
-      'refreshToken': old['refreshToken'],
-      'expiresAt': old['expiresAt'],
+      'accessToken': oldSession['idToken'],
+      'refreshToken': oldSession['refreshToken'],
+      'expiresAt': oldSession['expiresAt'],
     });
   }
 }

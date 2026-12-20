@@ -2,8 +2,8 @@ import 'package:xml/xml.dart';
 
 import '../entities/job_entity.dart';
 import '../enums/job_source_enum.dart';
-import '../utils/html_to_text.dart';
-import '../utils/rfc822_date.dart';
+import '../../utils/html_to_text.dart';
+import '../../utils/rfc822_date.dart';
 
 class WeWorkRemotelyJobModel extends JobEntity {
   const WeWorkRemotelyJobModel({
@@ -21,8 +21,9 @@ class WeWorkRemotelyJobModel extends JobEntity {
     super.logoUrl,
   });
 
-  factory WeWorkRemotelyJobModel.fromXml(XmlElement item) {
-    String read(String name) => item.getElement(name)?.innerText.trim() ?? '';
+  factory WeWorkRemotelyJobModel.fromXml(XmlElement itemElement) {
+    String read(String name) =>
+        itemElement.getElement(name)?.innerText.trim() ?? '';
 
     final rawTitle = read('title');
     final separator = rawTitle.indexOf(':');

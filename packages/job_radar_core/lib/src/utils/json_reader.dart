@@ -1,20 +1,20 @@
 abstract final class JsonReader {
-  static String string(Object? value) {
-    if (value == null) {
+  static String string(Object? jsonField) {
+    if (jsonField == null) {
       return '';
     }
 
-    return value.toString().trim();
+    return jsonField.toString().trim();
   }
 
-  static String? nullableString(Object? value) {
-    final text = string(value);
+  static String? nullableString(Object? jsonField) {
+    final text = string(jsonField);
 
     return text.isEmpty ? null : text;
   }
 
-  static DateTime? isoDate(Object? value, {bool assumeUtc = false}) {
-    final text = string(value);
+  static DateTime? isoDate(Object? jsonField, {bool shouldAssumeUtc = false}) {
+    final text = string(jsonField);
 
     if (text.isEmpty) {
       return null;
@@ -22,11 +22,13 @@ abstract final class JsonReader {
 
     final hasZone = RegExp(r'(Z|[+-]\d{2}:?\d{2})$').hasMatch(text);
 
-    return DateTime.tryParse(assumeUtc && !hasZone ? '${text}Z' : text);
+    final isZonelessUtc = shouldAssumeUtc && hasZone == false;
+
+    return DateTime.tryParse(isZonelessUtc ? '${text}Z' : text);
   }
 
-  static DateTime? epochSeconds(Object? value) {
-    final seconds = num.tryParse(string(value));
+  static DateTime? epochSeconds(Object? jsonField) {
+    final seconds = num.tryParse(string(jsonField));
 
     if (seconds == null || seconds <= 0) {
       return null;
@@ -38,8 +40,8 @@ abstract final class JsonReader {
     );
   }
 
-  static DateTime? epochMilliseconds(Object? value) {
-    final millis = num.tryParse(string(value));
+  static DateTime? epochMilliseconds(Object? jsonField) {
+    final millis = num.tryParse(string(jsonField));
 
     if (millis == null || millis <= 0) {
       return null;
@@ -48,15 +50,18 @@ abstract final class JsonReader {
     return DateTime.fromMillisecondsSinceEpoch(millis.round(), isUtc: true);
   }
 
-  static List<String> stringList(Object? value) {
-    if (value is List) {
-      return value.map(string).where((element) => element.isNotEmpty).toList();
+  static List<String> stringList(Object? jsonField) {
+    if (jsonField is List) {
+      return jsonField
+          .map(string)
+          .where((element) => element.isNotEmpty)
+          .toList();
     }
 
-    if (value is String && value.isNotEmpty) {
-      return value
+    if (jsonField is String && jsonField.isNotEmpty) {
+      return jsonField
           .split(',')
-          .map((e) => e.trim())
+          .map((part) => part.trim())
           .where((element) => element.isNotEmpty)
           .toList();
     }
@@ -74,7 +79,9 @@ abstract final class JsonReader {
 
     final prefix = currency == null || currency.isEmpty ? '' : '$currency ';
 
-    if (low > 0 && high > 0 && low != high) {
+    final isRange = low > 0 && high > 0 && low != high;
+
+    if (isRange) {
       return '$prefix${low.round()}–${high.round()}';
     }
 

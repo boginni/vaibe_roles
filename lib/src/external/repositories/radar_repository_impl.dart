@@ -21,20 +21,44 @@ class RadarRepositoryImpl implements RadarRepository {
 
   @override
   Future<Result<RadarStatus>> getStatus() async {
+    final userResult = await auth.requireUser();
+
+    if (userResult.isFailure) {
+      return Result.failure(userResult.failure);
+    }
+
     try {
-      return Result.success(await _status(await _uid()));
+      final uid = userResult.success.uid;
+      final isOwner = await cloud.isOwner(uid);
+      final state = await cloud.getRadarState();
+
+      return Result.success(
+        RadarStatus.fromState(state, isOwner: isOwner, schedule: schedule),
+      );
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }
   }
 
   @override
-  Future<Result<RadarStatus>> setPaused({required bool paused}) async {
-    try {
-      final uid = await _uid();
-      await cloud.setPaused(paused: paused);
+  Future<Result<RadarStatus>> setPaused({required bool isPaused}) async {
+    final userResult = await auth.requireUser();
 
-      return Result.success(await _status(uid));
+    if (userResult.isFailure) {
+      return Result.failure(userResult.failure);
+    }
+
+    try {
+      final uid = userResult.success.uid;
+
+      await cloud.setPaused(isPaused: isPaused);
+
+      final isOwner = await cloud.isOwner(uid);
+      final state = await cloud.getRadarState();
+
+      return Result.success(
+        RadarStatus.fromState(state, isOwner: isOwner, schedule: schedule),
+      );
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }
@@ -42,41 +66,34 @@ class RadarRepositoryImpl implements RadarRepository {
 
   @override
   Future<Result<RadarStatus>> requestCheck() async {
-    try {
-      final uid = await _uid();
-      final state = await cloud.getRadarState();
+    final userResult = await auth.requireUser();
 
-      if (!schedule.canRunManually(state, clock())) {
+    if (userResult.isFailure) {
+      return Result.failure(userResult.failure);
+    }
+
+    try {
+      final uid = userResult.success.uid;
+      final currentState = await cloud.getRadarState();
+      final canRun = schedule.canRunManually(currentState, clock());
+
+      if (canRun == false) {
         throw RadarCheckTooSoonFailure(
-          schedule.nextAllowedRunAt(state),
+          schedule.nextAllowedRunAt(currentState),
           StackTrace.current,
         );
       }
 
       await cloud.requestRun(clock());
 
-      return Result.success(await _status(uid));
+      final isOwner = await cloud.isOwner(uid);
+      final state = await cloud.getRadarState();
+
+      return Result.success(
+        RadarStatus.fromState(state, isOwner: isOwner, schedule: schedule),
+      );
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }
-  }
-
-  Future<String> _uid() async {
-    final result = await auth.requireUser();
-
-    if (result.isFailure) {
-      result.failure.throwError();
-    }
-
-    return result.success.uid;
-  }
-
-  Future<RadarStatus> _status(String uid) async {
-    final (state, isOwner) = await (
-      cloud.getRadarState(),
-      cloud.isOwner(uid),
-    ).wait;
-
-    return RadarStatus.fromState(state, isOwner: isOwner, schedule: schedule);
   }
 }

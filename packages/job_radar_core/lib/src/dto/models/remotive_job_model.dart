@@ -1,7 +1,7 @@
 import '../entities/job_entity.dart';
 import '../enums/job_source_enum.dart';
-import '../utils/html_to_text.dart';
-import '../utils/json_reader.dart';
+import '../../utils/html_to_text.dart';
+import '../../utils/json_reader.dart';
 
 class RemotiveJobModel extends JobEntity {
   const RemotiveJobModel({
@@ -29,7 +29,7 @@ class RemotiveJobModel extends JobEntity {
       url: JsonReader.string(json['url']),
       publishedAt: JsonReader.isoDate(
         json['publication_date'],
-        assumeUtc: true,
+        shouldAssumeUtc: true,
       ),
       description: HtmlToText.convert(JsonReader.string(json['description'])),
       tags: JsonReader.stringList(json['tags']),

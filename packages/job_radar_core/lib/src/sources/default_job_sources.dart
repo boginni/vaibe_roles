@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 
-import '../entities/company_board_entity.dart';
+import '../dto/entities/company_board_entity.dart';
 import 'company_boards_datasource.dart';
 import 'default_company_boards.dart';
 import 'get_on_board_datasource.dart';

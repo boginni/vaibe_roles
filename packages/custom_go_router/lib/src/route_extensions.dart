@@ -8,6 +8,7 @@ extension RouteExtensions on BuildContext {
     if (GoRouter.maybeOf(this) == null) {
       return;
     }
+
     go(route.toPath(), extra: extra);
   }
 
@@ -26,15 +27,18 @@ extension RouteExtensions on BuildContext {
     if (GoRouter.maybeOf(this) == null) {
       return Future.value();
     }
+
     return push<T>(route.toPath(), extra: extra);
   }
 
   bool maybePop<T extends Object?>([T? result]) {
-    if (GoRouter.maybeOf(this) == null) return false;
-    if (!canPop()) return false;
+    final isPoppable = GoRouter.maybeOf(this) != null && canPop();
 
-    pop<T>(result);
-    return true;
+    if (isPoppable) {
+      pop<T>(result);
+    }
+
+    return isPoppable;
   }
 
   void pushReplacementRoute(AppRoute route, {Object? extra}) {

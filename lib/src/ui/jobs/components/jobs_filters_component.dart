@@ -3,8 +3,8 @@ import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:job_radar_core/job_radar_core.dart';
 
-import '../../../domain/environment.dart';
-import '../controllers/jobs_filters.dart';
+import '../../../domain/environment_settings.dart';
+import '../controllers/jobs_filters_params.dart';
 
 class JobsFiltersComponent extends StatelessWidget {
   const JobsFiltersComponent({
@@ -16,10 +16,10 @@ class JobsFiltersComponent extends StatelessWidget {
     required this.onClearSearch,
   });
 
-  final JobsFilters filters;
+  final JobsFiltersParams filters;
   final Map<JobSourceEnum, int> jobCountBySource;
   final TextEditingController searchController;
-  final ValueChanged<JobsFilters> onChanged;
+  final ValueChanged<JobsFiltersParams> onChanged;
   final VoidCallback onClearSearch;
 
   @override
@@ -58,45 +58,48 @@ class JobsFiltersComponent extends StatelessWidget {
               FilterChip(
                 label: Text(context.l10n.keyword_in_title_only),
                 selected: filters.keywordInTitleOnly,
-                onSelected: (value) => onChanged(
-                  filters.copyWith(keywordInTitleOnly: value),
+                onSelected: (isSelected) => onChanged(
+                  filters.copyWith(keywordInTitleOnly: isSelected),
                 ),
               ),
               FilterChip(
                 label: Text(context.l10n.remote_only),
                 selected: filters.remoteOnly,
-                onSelected: (value) => onChanged(
-                  filters.copyWith(remoteOnly: value),
+                onSelected: (isSelected) => onChanged(
+                  filters.copyWith(remoteOnly: isSelected),
                 ),
               ),
               FilterChip(
                 label: Text(context.l10n.hide_seen),
                 selected: filters.hideSeen,
-                onSelected: (value) => onChanged(
-                  filters.copyWith(hideSeen: value),
+                onSelected: (isSelected) => onChanged(
+                  filters.copyWith(hideSeen: isSelected),
                 ),
               ),
               FilterChip(
                 label: Text(context.l10n.show_hidden),
                 selected: filters.showDismissed,
-                onSelected: (value) => onChanged(
-                  filters.copyWith(showDismissed: value),
+                onSelected: (isSelected) => onChanged(
+                  filters.copyWith(showDismissed: isSelected),
                 ),
               ),
-              for (final entry in sourcesWithJobs)
+
+              for (final sourceJobCount in sourcesWithJobs)
                 FilterChip(
                   avatar: FaviconImage(
-                    url: entry.key.homeUrl,
+                    url: sourceJobCount.key.homeUrl,
                     size: 18,
-                    proxyUrl: Environment.faviconProxy,
+                    proxyUrl: const EnvironmentSettings().faviconProxy,
                   ),
-                  label: Text('${entry.key.displayName} (${entry.value})'),
-                  selected: filters.sources.contains(entry.key),
-                  onSelected: (value) => onChanged(
+                  label: Text(
+                    '${sourceJobCount.key.displayName} (${sourceJobCount.value})',
+                  ),
+                  selected: filters.sources.contains(sourceJobCount.key),
+                  onSelected: (isSelected) => onChanged(
                     filters.copyWith(
-                      sources: value
-                          ? {...filters.sources, entry.key}
-                          : ({...filters.sources}..remove(entry.key)),
+                      sources: isSelected
+                          ? {...filters.sources, sourceJobCount.key}
+                          : ({...filters.sources}..remove(sourceJobCount.key)),
                     ),
                   ),
                 ),

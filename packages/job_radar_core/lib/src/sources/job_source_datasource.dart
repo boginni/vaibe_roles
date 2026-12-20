@@ -1,6 +1,6 @@
-import '../entities/job_entity.dart';
-import '../enums/job_source_enum.dart';
-import '../params/search_jobs_params_entity.dart';
+import '../dto/entities/job_entity.dart';
+import '../dto/enums/job_source_enum.dart';
+import '../dto/params/search_jobs_params_entity.dart';
 
 abstract class JobSourceDatasource {
   const JobSourceDatasource();

@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 
-import '../entities/job_entity.dart';
-import '../enums/job_source_enum.dart';
-import '../params/search_jobs_params_entity.dart';
-import '../models/himalayas_job_model.dart';
+import '../dto/entities/job_entity.dart';
+import '../dto/enums/job_source_enum.dart';
+import '../dto/params/search_jobs_params_entity.dart';
+import '../dto/models/himalayas_job_model.dart';
 import 'job_source_datasource.dart';
 
 class HimalayasDatasource extends JobSourceDatasource {
@@ -36,8 +36,9 @@ class HimalayasDatasource extends JobSourceDatasource {
       final pageSize = response.data?['limit'];
       final hasMore =
           total is int && pageSize is int && page * pageSize < total;
+      final isLastPage = items.isEmpty || hasMore == false;
 
-      if (items.isEmpty || !hasMore) {
+      if (isLastPage) {
         break;
       }
     }

@@ -48,12 +48,18 @@ class FirestoreClient {
 
   String get _documents => '$_root/$_database/documents';
 
-  String _name(String path) => '$_database/documents/$path';
+  String _documentName(String path) => '$_database/documents/$path';
 
   Future<FirestoreDocument?> get(String path) async {
-    final data = await _send('GET', '$_documents/$path', allowNotFound: true);
+    final responseBody = await _sendRequest(
+      'GET',
+      '$_documents/$path',
+      canBeMissing: true,
+    );
 
-    return data == null ? null : _document(data as Map<String, dynamic>);
+    return responseBody == null
+        ? null
+        : _documentFromJson(responseBody as Map<String, dynamic>);
   }
 
   Future<List<FirestoreDocument>> list(String collectionPath) async {
@@ -61,15 +67,19 @@ class FirestoreClient {
     String? pageToken;
 
     do {
-      final data = await _send(
+      final responseBody = await _sendRequest(
         'GET',
         '$_documents/$collectionPath',
         query: {'pageSize': 300, 'pageToken': ?pageToken},
       );
-      final page = data is Map<String, dynamic> ? data : const {};
+      final page = responseBody is Map<String, dynamic>
+          ? responseBody
+          : const {};
       final items = page['documents'] as List? ?? const [];
 
-      documents.addAll(items.cast<Map<String, dynamic>>().map(_document));
+      documents.addAll(
+        items.cast<Map<String, dynamic>>().map(_documentFromJson),
+      );
       pageToken = page['nextPageToken'] as String?;
     } while (pageToken != null && pageToken.isNotEmpty);
 
@@ -79,9 +89,9 @@ class FirestoreClient {
   Future<List<FirestoreDocument>> whereEqual(
     String collectionId,
     String field,
-    Object value,
+    Object fieldValue,
   ) async {
-    final data = await _send(
+    final responseBody = await _sendRequest(
       'POST',
       '$_documents:runQuery',
       body: {
@@ -93,27 +103,28 @@ class FirestoreClient {
             'fieldFilter': {
               'field': {'fieldPath': field},
               'op': 'EQUAL',
-              'value': FirestoreValue.encode(value),
+              'value': FirestoreValue.encode(fieldValue),
             },
           },
         },
       },
     );
-    final rows = data is List ? data : const [];
+    final rows = responseBody is List ? responseBody : const [];
 
-    return [
-      for (final row in rows.cast<Map<String, dynamic>>())
-        if (row['document'] case final Map<String, dynamic> document)
-          _document(document),
-    ];
+    return rows
+        .cast<Map<String, dynamic>>()
+        .map((row) => row['document'])
+        .whereType<Map<String, dynamic>>()
+        .map(_documentFromJson)
+        .toList();
   }
 
   Future<void> set(
     String path,
-    Map<String, Object?> data, {
+    Map<String, Object?> fields, {
     List<String>? mask,
   }) {
-    return commit([FirestoreWrite.update(path, data, mask: mask)]);
+    return commit([FirestoreWrite.update(path, fields, mask: mask)]);
   }
 
   Future<void> delete(String path) {
@@ -124,30 +135,33 @@ class FirestoreClient {
     for (var i = 0; i < writes.length; i += maxWritesPerCommit) {
       final chunk = writes.skip(i).take(maxWritesPerCommit);
 
-      await _send(
+      await _sendRequest(
         'POST',
         '$_documents:commit',
         body: {
-          'writes': [
-            for (final write in chunk)
-              if (write.isDelete)
-                {'delete': _name(write.path)}
-              else
-                {
-                  'update': {
-                    'name': _name(write.path),
-                    'fields': FirestoreValue.encodeFields(write.data),
-                  },
-                  if (write.mask case final mask?)
-                    'updateMask': {'fieldPaths': mask},
-                },
-          ],
+          'writes': [for (final write in chunk) _encodeWrite(write)],
         },
       );
     }
   }
 
-  FirestoreDocument _document(Map<String, dynamic> json) {
+  Map<String, Object?> _encodeWrite(FirestoreWrite write) {
+    final mask = write.mask;
+
+    if (write.isDelete) {
+      return {'delete': _documentName(write.path)};
+    }
+
+    return {
+      'update': {
+        'name': _documentName(write.path),
+        'fields': FirestoreValue.encodeFields(write.data),
+      },
+      if (mask != null) 'updateMask': {'fieldPaths': mask},
+    };
+  }
+
+  FirestoreDocument _documentFromJson(Map<String, dynamic> json) {
     final name = json['name'] as String;
 
     return FirestoreDocument(
@@ -158,12 +172,12 @@ class FirestoreClient {
     );
   }
 
-  Future<Object?> _send(
+  Future<Object?> _sendRequest(
     String method,
     String url, {
     Map<String, dynamic>? query,
     Object? body,
-    bool allowNotFound = false,
+    bool canBeMissing = false,
   }) async {
     final token = await tokenProvider();
     final Response<dynamic> response;
@@ -185,7 +199,7 @@ class FirestoreClient {
 
     final status = response.statusCode ?? 0;
 
-    if (status == 404 && allowNotFound) {
+    if (status == 404 && canBeMissing) {
       return null;
     }
 
@@ -194,9 +208,9 @@ class FirestoreClient {
     }
 
     final raw = response.data;
-    final data = raw is List && raw.isNotEmpty ? raw.first : raw;
-    final error = data is Map ? data['error'] : null;
-    final message = error is Map ? '${error['message']}' : '$data';
+    final errorBody = raw is List && raw.isNotEmpty ? raw.first : raw;
+    final error = errorBody is Map ? errorBody['error'] : null;
+    final message = error is Map ? '${error['message']}' : '$errorBody';
 
     throw FirestoreFailure(status, message, StackTrace.current);
   }

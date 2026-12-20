@@ -2,8 +2,8 @@ import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:job_radar_cloud/job_radar_cloud.dart';
 
-import '../../app/extensions/context_extensions.dart';
 import '../controllers/radar_status_store.dart';
+import 'radar_status_bar_widget.dart';
 
 class RadarStatusComponent extends StatelessWidget {
   const RadarStatusComponent({
@@ -24,10 +24,9 @@ class RadarStatusComponent extends StatelessWidget {
     return switch (state) {
       RadarStatusStoreInitialState() ||
       RadarStatusStoreFailureState() => const SizedBox.shrink(),
-      RadarStatusStoreSuccessState(:final status) => _bar(
-        context,
+      RadarStatusStoreSuccessState(:final status) => RadarStatusBarWidget(
         icon: status.isPaused ? Icons.pause_circle_outline : Icons.radar,
-        text: _describe(context, status),
+        text: _describeStatus(context, status),
         actions: [
           if (status.isOwner) ...[
             if (status.isPaused)
@@ -44,66 +43,41 @@ class RadarStatusComponent extends StatelessWidget {
     };
   }
 
-  String _describe(BuildContext context, RadarStatus status) {
+  String _describeStatus(BuildContext context, RadarStatus status) {
     final lastRun = status.lastRun?.finishedAt ?? status.lastRun?.startedAt;
-    final last = lastRun == null
+    final lastCheck = lastRun == null
         ? context.l10n.not_yet
         : formatRadarTime(lastRun);
 
     if (status.hasPendingRequest) {
-      return '${context.l10n.radar_check_requested} · $last';
+      return '${context.l10n.radar_check_requested} · $lastCheck';
     }
 
     if (status.isPaused) {
-      return '${context.l10n.radar_paused} · $last';
+      return '${context.l10n.radar_paused} · $lastCheck';
     }
 
-    final next = status.nextRunAt;
+    final nextRunAt = status.nextRunAt;
 
     return context.l10n.last_check_x_next_y(
-      last,
-      next == null ? '—' : formatRadarTime(next),
-    );
-  }
-
-  Widget _bar(
-    BuildContext context, {
-    required IconData icon,
-    required String text,
-    List<Widget> actions = const [],
-  }) {
-    final color = context.colorScheme.primary;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              text,
-              style: context.textTheme.bodySmall,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          ...actions,
-        ],
-      ),
+      lastCheck,
+      nextRunAt == null ? '—' : formatRadarTime(nextRunAt),
     );
   }
 }
 
-String formatRadarTime(DateTime value, {DateTime? now}) {
-  final local = value.toLocal();
+String formatRadarTime(DateTime dateTime, {DateTime? now}) {
+  final local = dateTime.toLocal();
   final today = (now ?? DateTime.now()).toLocal();
-  String two(int n) => n.toString().padLeft(2, '0');
-  final time = '${two(local.hour)}:${two(local.minute)}';
-  final sameDay =
+
+  String twoDigits(int number) => number.toString().padLeft(2, '0');
+  final time = '${twoDigits(local.hour)}:${twoDigits(local.minute)}';
+  final isSameDay =
       local.year == today.year &&
       local.month == today.month &&
       local.day == today.day;
 
-  return sameDay ? time : '${two(local.day)}/${two(local.month)} $time';
+  return isSameDay
+      ? time
+      : '${twoDigits(local.day)}/${twoDigits(local.month)} $time';
 }

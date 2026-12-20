@@ -31,11 +31,13 @@ class FakeCloudTracking extends Fake implements CloudTrackingDatasource {
       records[jobId];
 
   @override
-  Future<void> put(String uid, TrackedJobRecord record) async =>
+  Future<void> save(String uid, TrackedJobRecord record) async {
+    if (record.isEmpty) {
+      records.remove(record.job.id);
+    } else {
       records[record.job.id] = record;
-
-  @override
-  Future<void> remove(String uid, String jobId) async => records.remove(jobId);
+    }
+  }
 }
 
 void main() {
@@ -76,9 +78,9 @@ void main() {
     'when saved, applied and seen '
     'then persists a snapshot with each date',
     () async {
-      await repository.setSaved(job, saved: true);
+      await repository.setSaved(job, isSaved: true);
       now = now.add(const Duration(days: 1));
-      await repository.setApplied(job, applied: true);
+      await repository.setApplied(job, isApplied: true);
       await repository.markSeen(job);
 
       final tracked = (await repository.getTrackedJobs()).success[job.id]!;
@@ -112,8 +114,8 @@ void main() {
     'when unsaved '
     'then removes it from storage',
     () async {
-      await repository.setSaved(job, saved: true);
-      final result = await repository.setSaved(job, saved: false);
+      await repository.setSaved(job, isSaved: true);
+      final result = await repository.setSaved(job, isSaved: false);
 
       expect(result.success.isEmpty, isTrue);
       expect((await repository.getTrackedJobs()).success, isEmpty);
@@ -125,9 +127,9 @@ void main() {
     'when unsaved '
     'then keeps it as applied',
     () async {
-      await repository.setSaved(job, saved: true);
-      await repository.setApplied(job, applied: true);
-      await repository.setSaved(job, saved: false);
+      await repository.setSaved(job, isSaved: true);
+      await repository.setApplied(job, isApplied: true);
+      await repository.setSaved(job, isSaved: false);
 
       final tracked = (await repository.getTrackedJobs()).success[job.id]!;
 
@@ -141,7 +143,7 @@ void main() {
     'when they save, see and unsave a job '
     'then the cloud record follows and is removed when empty',
     () async {
-      await repository.setSaved(job, saved: true);
+      await repository.setSaved(job, isSaved: true);
       now = now.add(const Duration(days: 1));
       await repository.markSeen(job);
       await repository.markSeen(job);
@@ -156,8 +158,8 @@ void main() {
       );
       expect(cloud.records[job.id]!.job.description, isEmpty);
 
-      await repository.setSaved(job, saved: false);
-      await repository.setSaved(job, saved: false);
+      await repository.setSaved(job, isSaved: false);
+      await repository.setSaved(job, isSaved: false);
       expect(cloud.records[job.id]!.savedAt, isNull);
 
       final seenOnly = (await repository.getTrackedJobs()).success[job.id]!;
@@ -217,7 +219,7 @@ void main() {
     () async {
       auth.user = null;
 
-      final result = await repository.setSaved(job, saved: true);
+      final result = await repository.setSaved(job, isSaved: true);
 
       expect(result.failure, isA<SignedOutFailure>());
       expect(cloud.records, isEmpty);
@@ -229,7 +231,7 @@ void main() {
     'when marked as not a fit and then restored '
     'then stores the date and removes the record once restored',
     () async {
-      final dismissed = await repository.setDismissed(job, dismissed: true);
+      final dismissed = await repository.setDismissed(job, isDismissed: true);
 
       expect(dismissed.success.dismissedAt?.toUtc(), now);
       expect(
@@ -237,7 +239,7 @@ void main() {
         isTrue,
       );
 
-      await repository.setDismissed(job, dismissed: false);
+      await repository.setDismissed(job, isDismissed: false);
 
       expect((await repository.getTrackedJobs()).success, isEmpty);
     },

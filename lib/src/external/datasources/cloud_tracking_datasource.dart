@@ -8,7 +8,9 @@ class CloudTrackingDatasource {
   Future<List<TrackedJobRecord>> getAll(String uid) async {
     final documents = await firestore.list(CloudPaths.tracked(uid));
 
-    return documents.map((e) => TrackedJobRecord.fromFields(e.data)).toList();
+    return documents
+        .map((document) => TrackedJobRecord.fromFields(document.data))
+        .toList();
   }
 
   Future<TrackedJobRecord?> get(String uid, String jobId) async {
@@ -22,6 +24,14 @@ class CloudTrackingDatasource {
       CloudPaths.trackedJob(uid, record.job.id),
       record.toFields(),
     );
+  }
+
+  Future<void> save(String uid, TrackedJobRecord record) {
+    if (record.isEmpty) {
+      return remove(uid, record.job.id);
+    }
+
+    return put(uid, record);
   }
 
   Future<void> remove(String uid, String jobId) {

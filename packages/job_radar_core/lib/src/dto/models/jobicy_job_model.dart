@@ -1,7 +1,7 @@
 import '../entities/job_entity.dart';
 import '../enums/job_source_enum.dart';
-import '../utils/html_to_text.dart';
-import '../utils/json_reader.dart';
+import '../../utils/html_to_text.dart';
+import '../../utils/json_reader.dart';
 
 class JobicyJobModel extends JobEntity {
   const JobicyJobModel({
@@ -27,7 +27,7 @@ class JobicyJobModel extends JobEntity {
       company: JsonReader.string(json['companyName']),
       location: JsonReader.string(json['jobGeo']),
       url: JsonReader.string(json['url']),
-      publishedAt: JsonReader.isoDate(json['pubDate'], assumeUtc: true),
+      publishedAt: JsonReader.isoDate(json['pubDate'], shouldAssumeUtc: true),
       description: HtmlToText.convert(
         JsonReader.string(json['jobDescription']),
       ),

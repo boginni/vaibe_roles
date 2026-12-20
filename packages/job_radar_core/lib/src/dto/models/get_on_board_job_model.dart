@@ -1,7 +1,7 @@
 import '../entities/job_entity.dart';
 import '../enums/job_source_enum.dart';
-import '../utils/html_to_text.dart';
-import '../utils/json_reader.dart';
+import '../../utils/html_to_text.dart';
+import '../../utils/json_reader.dart';
 
 class GetOnBoardJobModel extends JobEntity {
   const GetOnBoardJobModel({
@@ -26,9 +26,9 @@ class GetOnBoardJobModel extends JobEntity {
     final links = json['links'] is Map<String, dynamic>
         ? json['links'] as Map<String, dynamic>
         : const <String, dynamic>{};
-    final company = _read(attributes, ['company', 'data']);
+    final company = _readObjectAt(attributes, ['company', 'data']);
     final companyName = JsonReader.string(
-      _read(company, ['attributes'])['name'],
+      _readObjectAt(company, ['attributes'])['name'],
     );
 
     return GetOnBoardJobModel(
@@ -53,7 +53,7 @@ class GetOnBoardJobModel extends JobEntity {
       ].where((element) => element.isNotEmpty).toList(),
       isRemote: attributes['remote'] == true,
       logoUrl: JsonReader.nullableString(
-        _read(company, ['attributes'])['logo'],
+        _readObjectAt(company, ['attributes'])['logo'],
       ),
       salary: JsonReader.salaryRange(
         attributes['min_salary'],
@@ -63,20 +63,20 @@ class GetOnBoardJobModel extends JobEntity {
     );
   }
 
-  static Map<String, dynamic> _read(
+  static Map<String, dynamic> _readObjectAt(
     Map<String, dynamic> json,
     List<String> path,
   ) {
-    Object? current = json;
+    Object? jsonObject = json;
 
-    for (final key in path) {
-      if (current is! Map<String, dynamic>) {
+    for (final fieldName in path) {
+      if (jsonObject is! Map<String, dynamic>) {
         return const {};
       }
 
-      current = current[key];
+      jsonObject = jsonObject[fieldName];
     }
 
-    return current is Map<String, dynamic> ? current : const {};
+    return jsonObject is Map<String, dynamic> ? jsonObject : const {};
   }
 }

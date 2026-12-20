@@ -15,7 +15,7 @@ void main() {
 
   Future<void> saveOldSession(String email) {
     return preferences.setString(
-      MigratingAuthSessionDatasource.oldStorageKey,
+      'auth_session_v1',
       jsonEncode({
         'uid': 'ana',
         'email': email,
@@ -58,7 +58,7 @@ void main() {
         expect(token, 'token');
         expect(
           await preferences.getString(
-            MigratingAuthSessionDatasource.oldStorageKey,
+            'auth_session_v1',
           ),
           isNull,
         );

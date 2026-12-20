@@ -17,10 +17,9 @@ class RadarStatusController {
   });
 
   Future<void> load() async {
-    final (userResult, statusResult) = await (
-      authRepository.requireUser(),
-      radarRepository.getStatus(),
-    ).wait;
+    final pendingUserResult = authRepository.requireUser();
+    final statusResult = await radarRepository.getStatus();
+    final userResult = await pendingUserResult;
 
     for (final result in [userResult, statusResult]) {
       if (result.isFailure) {
@@ -36,23 +35,29 @@ class RadarStatusController {
   }
 
   Future<Result<void>> pause() =>
-      _apply(radarRepository.setPaused(paused: true));
+      _applyRadarStatus(radarRepository.setPaused(isPaused: true));
 
   Future<Result<void>> resume() =>
-      _apply(radarRepository.setPaused(paused: false));
+      _applyRadarStatus(radarRepository.setPaused(isPaused: false));
 
-  Future<Result<void>> checkNow() => _apply(radarRepository.requestCheck());
+  Future<Result<void>> checkNow() =>
+      _applyRadarStatus(radarRepository.requestCheck());
 
-  Future<Result<void>> _apply(Future<Result<RadarStatus>> request) async {
+  Future<Result<void>> _applyRadarStatus(
+    Future<Result<RadarStatus>> request,
+  ) async {
     final result = await request;
-    final current = store.state;
+    final currentState = store.state;
 
     if (result.isFailure) {
       return Result.failure(result.failure);
     }
 
-    if (current is RadarStatusStoreSuccessState) {
-      store.state = RadarStatusStoreState.success(result.success, current.user);
+    if (currentState is RadarStatusStoreSuccessState) {
+      store.state = RadarStatusStoreState.success(
+        result.success,
+        currentState.user,
+      );
     }
 
     return const Result.success();

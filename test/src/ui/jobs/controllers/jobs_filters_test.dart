@@ -1,5 +1,5 @@
 import 'package:app_template/src/domain/dto/entities/tracked_job_entity.dart';
-import 'package:app_template/src/ui/jobs/controllers/jobs_filters.dart';
+import 'package:app_template/src/ui/jobs/controllers/jobs_filters_params.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:job_radar_core/job_radar_core.dart';
 
@@ -34,30 +34,32 @@ void main() {
     'when matches is called '
     'then keeps only the expected jobs',
     () {
-      bool both(JobsFilters f) =>
+      bool both(JobsFiltersParams f) =>
           f.matches(titleMatch, null) && f.matches(mention, null);
 
-      expect(both(const JobsFilters()), isTrue);
+      expect(both(const JobsFiltersParams()), isTrue);
       expect(
-        const JobsFilters(keywordInTitleOnly: true).matches(mention, null),
+        const JobsFiltersParams(
+          keywordInTitleOnly: true,
+        ).matches(mention, null),
         isFalse,
       );
       expect(
-        const JobsFilters(remoteOnly: true).matches(mention, null),
+        const JobsFiltersParams(remoteOnly: true).matches(mention, null),
         isFalse,
       );
       expect(
-        const JobsFilters(
+        const JobsFiltersParams(
           sources: {JobSourceEnum.remotar},
         ).matches(mention, null),
         isFalse,
       );
       expect(
-        const JobsFilters(text: 'portugal').matches(mention, null),
+        const JobsFiltersParams(text: 'portugal').matches(mention, null),
         isTrue,
       );
       expect(
-        const JobsFilters(text: 'portugal').matches(titleMatch, null),
+        const JobsFiltersParams(text: 'portugal').matches(titleMatch, null),
         isFalse,
       );
     },
@@ -68,7 +70,7 @@ void main() {
     'when matches is called '
     'then hides seen and applied jobs but keeps saved-only ones',
     () {
-      const filters = JobsFilters(hideSeen: true);
+      const filters = JobsFiltersParams(hideSeen: true);
       final now = DateTime(2026, 12, 5);
 
       expect(filters.matches(titleMatch, null), isTrue);
@@ -106,12 +108,14 @@ void main() {
         dismissedAt: DateTime(2026, 12, 6),
       );
 
-      expect(const JobsFilters().matches(titleMatch, dismissed), isFalse);
+      expect(const JobsFiltersParams().matches(titleMatch, dismissed), isFalse);
       expect(
-        const JobsFilters(showDismissed: true).matches(titleMatch, dismissed),
+        const JobsFiltersParams(
+          showDismissed: true,
+        ).matches(titleMatch, dismissed),
         isTrue,
       );
-      expect(const JobsFilters(showDismissed: true).isEmpty, isFalse);
+      expect(const JobsFiltersParams(showDismissed: true).isEmpty, isFalse);
     },
   );
 }

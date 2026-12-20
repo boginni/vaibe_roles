@@ -33,10 +33,9 @@ class ProfileController {
   }
 
   void removeAnswer(ProfileFormStore form, ProfileAnswerStore answer) {
-    form.answers = [
-      for (final item in form.answers)
-        if (item != answer) item,
-    ];
+    form.answers = form.answers
+        .where((formAnswer) => formAnswer != answer)
+        .toList();
   }
 
   Future<Result<void>> save(ProfileFormStore form) async {
@@ -45,8 +44,8 @@ class ProfileController {
     final result = await profileRepository.saveProfile(
       CandidateProfile(
         values: {
-          for (final entry in form.fieldControllers.entries)
-            entry.key: entry.value.text,
+          for (final fieldController in form.fieldControllers.entries)
+            fieldController.key: fieldController.value.text,
         },
         answers: [
           for (final answer in form.answers)

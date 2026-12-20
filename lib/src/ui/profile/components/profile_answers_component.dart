@@ -24,6 +24,7 @@ class ProfileAnswersComponent extends StatelessWidget {
       children: [
         Text(context.l10n.answers, style: context.textTheme.titleMedium),
         Text(context.l10n.saved_answers_hint),
+
         for (final answer in answers)
           Row(
             key: ObjectKey(answer),
@@ -57,6 +58,7 @@ class ProfileAnswersComponent extends StatelessWidget {
               ),
             ],
           ),
+
         OutlinedButton.icon(
           onPressed: onAdd,
           icon: const Icon(Icons.add),

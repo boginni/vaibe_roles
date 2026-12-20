@@ -31,7 +31,7 @@ void main() {
     emulatorHost: host,
     tokenProvider: () async => 'owner',
   );
-  final store = CloudJobStore(firestore);
+  final datasource = CloudJobDatasource(firestore);
 
   setUp(() async {
     await Dio().delete<void>(
@@ -49,7 +49,7 @@ void main() {
       final day2 = DateTime.utc(2026, 12, 2);
 
       expect(
-        await store.saveResult(
+        await datasource.saveResult(
           [
             job('remotive:a'),
             job('remotive:b'),
@@ -61,7 +61,7 @@ void main() {
         3,
       );
       expect(
-        await store.saveResult(
+        await datasource.saveResult(
           [job('remotive:a'), job('remotive:c')],
           answeredSources: {JobSourceEnum.remotive},
           now: day2,
@@ -93,7 +93,7 @@ void main() {
       final day1 = DateTime.utc(2026, 12, 1);
 
       Future<bool> isActiveOn(DateTime now) async {
-        await store.saveResult(
+        await datasource.saveResult(
           [],
           answeredSources: {source},
           newestOnlySources: {source},
@@ -104,7 +104,7 @@ void main() {
         return RadarJob.fromFields(document!.data).isActive;
       }
 
-      await store.saveResult(
+      await datasource.saveResult(
         [job('jobdata:a', source: source)],
         answeredSources: {source},
         newestOnlySources: {source},
@@ -123,17 +123,17 @@ void main() {
     () async {
       await firestore.set(CloudPaths.radarState, {'isPaused': true});
 
-      await store.saveSchedule(
+      await datasource.saveSchedule(
         RadarState(lastRunAt: DateTime.utc(2026, 12, 6)),
       );
-      await store.saveLastRun(
+      await datasource.saveLastRun(
         RadarRun(
           trigger: RunTriggerEnum.manual,
           startedAt: DateTime.utc(2026, 12, 6),
         ),
       );
 
-      final state = await store.loadState();
+      final state = await datasource.loadState();
       expect(state.isPaused, isTrue);
       expect(state.lastRunAt, DateTime.utc(2026, 12, 6));
       expect(state.lastRun?.trigger, RunTriggerEnum.manual);

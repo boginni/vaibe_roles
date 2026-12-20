@@ -1,13 +1,15 @@
 import 'package:dio/dio.dart';
 
-import '../entities/job_entity.dart';
-import '../enums/job_source_enum.dart';
-import '../models/jobdata_job_model.dart';
-import '../params/search_jobs_params_entity.dart';
+import '../dto/entities/job_entity.dart';
+import '../dto/enums/job_source_enum.dart';
+import '../dto/models/jobdata_job_model.dart';
+import '../dto/params/search_jobs_params_entity.dart';
 import 'job_source_datasource.dart';
 
-// Without a key the API answers about 10 requests an hour and no second page,
-// so this asks for the newest jobs twice: worldwide and in one country.
+/// A source for jobdata, asking twice: worldwide and in [countryCode].
+///
+/// QUIRK: without a key the API answers about 10 requests an hour and no
+/// second page, so this asks for the newest jobs worldwide and in one country.
 class JobdataDatasource extends JobSourceDatasource {
   const JobdataDatasource(this.dio, {this.countryCode = 'BR'});
 

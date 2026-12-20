@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:xml/xml.dart';
 
-import '../entities/job_entity.dart';
-import '../enums/job_source_enum.dart';
-import '../params/search_jobs_params_entity.dart';
-import '../models/we_work_remotely_job_model.dart';
+import '../dto/entities/job_entity.dart';
+import '../dto/enums/job_source_enum.dart';
+import '../dto/params/search_jobs_params_entity.dart';
+import '../dto/models/we_work_remotely_job_model.dart';
 import 'job_source_datasource.dart';
 
 class WeWorkRemotelyDatasource extends JobSourceDatasource {

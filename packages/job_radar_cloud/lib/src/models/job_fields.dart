@@ -5,9 +5,9 @@ abstract final class JobFields {
 
   static Map<String, Object?> toFields(
     JobEntity job, {
-    bool withDescription = true,
+    bool shouldIncludeDescription = true,
   }) {
-    final description = withDescription ? job.description : '';
+    final description = shouldIncludeDescription ? job.description : '';
 
     return {
       'id': job.id,
@@ -29,15 +29,17 @@ abstract final class JobFields {
   }
 
   static JobEntity fromFields(Map<String, Object?> fields) {
-    String text(String key) =>
-        fields[key] is String ? fields[key]! as String : '';
+    String text(String fieldName) =>
+        fields[fieldName] is String ? fields[fieldName]! as String : '';
 
-    String? optionalText(String key) =>
-        fields[key] is String ? fields[key]! as String : null;
+    String? optionalText(String fieldName) =>
+        fields[fieldName] is String ? fields[fieldName]! as String : null;
 
-    final sources = JobSourceEnum.values.where((e) => e.name == text('source'));
+    final sources = JobSourceEnum.values.where(
+      (source) => source.name == text('source'),
+    );
     final relevances = JobRelevanceEnum.values.where(
-      (e) => e.name == text('relevance'),
+      (relevance) => relevance.name == text('relevance'),
     );
     final tags = fields['tags'] is List ? fields['tags']! as List : const [];
     final publishedAt = fields['publishedAt'];

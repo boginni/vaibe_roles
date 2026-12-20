@@ -18,18 +18,15 @@ class InverseBrightnessBuilder extends StatelessWidget {
     final registry = ThemeRegistry.of(context);
 
     final isLight = currentBrightness == Brightness.light;
-
-    final invertedTheme = reverseBrightness
-        ? (isLight ? registry.darkTheme : registry.lightTheme)
-        : theme;
+    final oppositeTheme = isLight ? registry.darkTheme : registry.lightTheme;
+    final invertedTheme = reverseBrightness ? oppositeTheme : theme;
 
     return Theme(
       data: invertedTheme,
       child: Builder(
-        builder: (context) => builder(
-          context,
-          invertedTheme,
-        ),
+        builder: (context) {
+          return builder(context, invertedTheme);
+        },
       ),
     );
   }
@@ -47,12 +44,15 @@ class ThemeRegistry extends InheritedWidget {
   });
 
   static ThemeRegistry of(BuildContext context) {
-    final result = context.dependOnInheritedWidgetOfExactType<ThemeRegistry>();
+    final registry = context
+        .dependOnInheritedWidgetOfExactType<ThemeRegistry>();
+
     assert(
-      result != null,
+      registry != null,
       'No ThemeRegistry found in context. Wrap your app in one.',
     );
-    return result!;
+
+    return registry!;
   }
 
   @override

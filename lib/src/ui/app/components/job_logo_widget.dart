@@ -2,7 +2,7 @@ import 'package:app_design_system/app_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:job_radar_core/job_radar_core.dart';
 
-import '../../../domain/environment.dart';
+import '../../../domain/environment_settings.dart';
 
 class JobLogoWidget extends StatelessWidget {
   const JobLogoWidget({
@@ -19,11 +19,12 @@ class JobLogoWidget extends StatelessWidget {
     final favicon = FaviconImage(
       url: job.url,
       size: size,
-      proxyUrl: Environment.faviconProxy,
+      proxyUrl: const EnvironmentSettings().faviconProxy,
     );
     final logoUrl = job.logoUrl;
+    final isWebLogo = logoUrl?.startsWith('http') ?? false;
 
-    if (logoUrl == null || !logoUrl.startsWith('http')) {
+    if (logoUrl == null || isWebLogo == false) {
       return favicon;
     }
 
@@ -35,7 +36,9 @@ class JobLogoWidget extends StatelessWidget {
         height: size,
         fit: BoxFit.contain,
         webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-        errorBuilder: (context, error, stackTrace) => favicon,
+        errorBuilder: (context, error, stackTrace) {
+          return favicon;
+        },
       ),
     );
   }

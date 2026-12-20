@@ -12,10 +12,11 @@ class ServiceAccountToken {
   AccessCredentials? _credentials;
 
   Future<String> call() async {
-    final current = _credentials;
+    final cachedCredentials = _credentials;
+    final hasExpired = cachedCredentials?.accessToken.hasExpired ?? true;
 
-    if (current != null && !current.accessToken.hasExpired) {
-      return current.accessToken.data;
+    if (cachedCredentials != null && hasExpired == false) {
+      return cachedCredentials.accessToken.data;
     }
 
     final client = http.Client();
@@ -26,6 +27,7 @@ class ServiceAccountToken {
         scopes,
         client,
       );
+
       _credentials = credentials;
 
       return credentials.accessToken.data;

@@ -2,8 +2,8 @@ import 'package:job_radar_core/job_radar_core.dart';
 
 import '../../../domain/dto/entities/tracked_job_entity.dart';
 
-class JobsFilters {
-  const JobsFilters({
+class JobsFiltersParams {
+  const JobsFiltersParams({
     this.text = '',
     this.keywordInTitleOnly = false,
     this.remoteOnly = false,
@@ -27,7 +27,7 @@ class JobsFilters {
       !showDismissed &&
       sources.isEmpty;
 
-  JobsFilters copyWith({
+  JobsFiltersParams copyWith({
     String? text,
     bool? keywordInTitleOnly,
     bool? remoteOnly,
@@ -35,7 +35,7 @@ class JobsFilters {
     bool? showDismissed,
     Set<JobSourceEnum>? sources,
   }) {
-    return JobsFilters(
+    return JobsFiltersParams(
       text: text ?? this.text,
       keywordInTitleOnly: keywordInTitleOnly ?? this.keywordInTitleOnly,
       remoteOnly: remoteOnly ?? this.remoteOnly,
@@ -46,11 +46,18 @@ class JobsFilters {
   }
 
   bool matches(JobEntity job, TrackedJobEntity? tracked) {
-    if (!showDismissed && (tracked?.isDismissed ?? false)) {
+    final isDismissed = tracked?.isDismissed ?? false;
+    final isHiddenAsDismissed = isDismissed && showDismissed == false;
+    final isSeenOrApplied =
+        tracked != null && (tracked.isSeen || tracked.isApplied);
+    final isFromOtherSource =
+        sources.isNotEmpty && sources.contains(job.source) == false;
+
+    if (isHiddenAsDismissed) {
       return false;
     }
 
-    if (hideSeen && tracked != null && (tracked.isSeen || tracked.isApplied)) {
+    if (hideSeen && isSeenOrApplied) {
       return false;
     }
 
@@ -63,7 +70,7 @@ class JobsFilters {
       return false;
     }
 
-    if (sources.isNotEmpty && !sources.contains(job.source)) {
+    if (isFromOtherSource) {
       return false;
     }
 

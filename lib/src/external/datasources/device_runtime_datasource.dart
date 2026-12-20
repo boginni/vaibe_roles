@@ -11,8 +11,9 @@ class DeviceRuntimeDatasource {
   }
 
   Future<String?> getClipboardData() async {
-    final data = await Clipboard.getData('text/plain');
-    return data?.text;
+    final clipboardData = await Clipboard.getData('text/plain');
+
+    return clipboardData?.text;
   }
 
   Future<void> openUrl(String url) async {
@@ -22,9 +23,12 @@ class DeviceRuntimeDatasource {
       throw ArgumentError.value(url, 'url', 'is invalid');
     }
 
-    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final wasOpened = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
 
-    if (!opened) {
+    if (wasOpened == false) {
       throw StateError('Could not open $url');
     }
   }

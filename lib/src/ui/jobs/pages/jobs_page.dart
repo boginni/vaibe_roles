@@ -5,11 +5,9 @@ import 'package:custom_go_router/custom_go_router.dart';
 import 'package:job_radar_core/job_radar_core.dart';
 
 import '../../../domain/errors/radar_check_too_soon_failure.dart';
-import '../../app/components/job_list_tile_widget.dart';
 import '../../settings/settings_route.dart';
-import '../components/jobs_filters_component.dart';
 import '../components/jobs_message_component.dart';
-import '../components/jobs_summary_component.dart';
+import '../components/jobs_success_component.dart';
 import '../components/radar_status_component.dart';
 import '../controllers/jobs_controller.dart';
 import '../controllers/jobs_store.dart';
@@ -48,25 +46,34 @@ class _JobsPageState extends State<JobsPage> {
   }
 
   Future<void> onTapJob(JobEntity job) async {
-    await _handle(
+    await _handleResult(
       controller.openJob(job),
       context.l10n.could_not_open_the_link,
     );
   }
 
   Future<void> onToggleSaved(JobEntity job) async {
-    await _handle(controller.toggleSaved(job), context.l10n.unknown_error);
+    await _handleResult(
+      controller.toggleSaved(job),
+      context.l10n.unknown_error,
+    );
   }
 
   Future<void> onToggleApplied(JobEntity job) async {
-    await _handle(controller.toggleApplied(job), context.l10n.unknown_error);
+    await _handleResult(
+      controller.toggleApplied(job),
+      context.l10n.unknown_error,
+    );
   }
 
   Future<void> onToggleDismissed(
     JobEntity job, {
     required bool wasDismissed,
   }) async {
-    await _handle(controller.toggleDismissed(job), context.l10n.unknown_error);
+    await _handleResult(
+      controller.toggleDismissed(job),
+      context.l10n.unknown_error,
+    );
 
     if (wasDismissed || !mounted) {
       return;
@@ -79,7 +86,7 @@ class _JobsPageState extends State<JobsPage> {
           content: Text(context.l10n.hidden_from_your_feed),
           action: SnackBarAction(
             label: context.l10n.undo,
-            onPressed: () => _handle(
+            onPressed: () => _handleResult(
               controller.toggleDismissed(job),
               context.l10n.unknown_error,
             ),
@@ -88,7 +95,10 @@ class _JobsPageState extends State<JobsPage> {
       );
   }
 
-  Future<void> _handle(Future<Result<void>> action, String message) async {
+  Future<void> _handleResult(
+    Future<Result<void>> action,
+    String message,
+  ) async {
     final result = await action;
 
     if (result.isFailure) {
@@ -103,14 +113,14 @@ class _JobsPageState extends State<JobsPage> {
   }
 
   Future<void> onPause() async {
-    await _handle(
+    await _handleResult(
       controller.radarStatusController.pause(),
       context.l10n.unknown_error,
     );
   }
 
   Future<void> onResume() async {
-    await _handle(
+    await _handleResult(
       controller.radarStatusController.resume(),
       context.l10n.unknown_error,
     );
@@ -176,85 +186,25 @@ class _JobsPageState extends State<JobsPage> {
               actionLabel: context.l10n.try_again,
               onAction: controller.load,
             ),
-            JobsStoreSuccessState() => _buildSuccess(state),
+            JobsStoreSuccessState() => JobsSuccessComponent(
+              state: state,
+              filters: store.filters,
+              searchController: store.searchController,
+              radarStatusStore: controller.radarStatusController.store,
+              onRefresh: controller.load,
+              onPause: onPause,
+              onResume: onResume,
+              onCheckNow: onCheckNow,
+              onFiltersChanged: controller.updateFilters,
+              onClearSearch: controller.clearSearch,
+              onClearFilters: controller.clearFilters,
+              onTapJob: onTapJob,
+              onToggleSaved: onToggleSaved,
+              onToggleApplied: onToggleApplied,
+              onToggleDismissed: onToggleDismissed,
+            ),
           };
         },
-      ),
-    );
-  }
-
-  Widget _buildSuccess(JobsStoreSuccessState state) {
-    final filters = store.filters;
-    final jobs = state.visibleJobs(filters);
-    final now = DateTime.now();
-
-    return RefreshIndicator(
-      onRefresh: controller.load,
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverToBoxAdapter(
-            child: ValueListenableBuilder(
-              valueListenable: controller.radarStatusController.store,
-              builder: (context, radarState, child) {
-                return RadarStatusComponent(
-                  state: radarState,
-                  onPause: onPause,
-                  onResume: onResume,
-                  onCheckNow: onCheckNow,
-                );
-              },
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: JobsFiltersComponent(
-              filters: filters,
-              jobCountBySource: state.result.jobCountBySource,
-              searchController: store.searchController,
-              onChanged: controller.updateFilters,
-              onClearSearch: controller.clearSearch,
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: JobsSummaryComponent(
-              visibleJobCount: jobs.length,
-              failedSources: state.result.failedSources,
-            ),
-          ),
-          if (jobs.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: JobsMessageComponent(
-                icon: Icons.search_off,
-                message: context.l10n.no_jobs_match_your_filters,
-                actionLabel: filters.isEmpty
-                    ? null
-                    : context.l10n.clear_filters,
-                onAction: controller.clearFilters,
-              ),
-            )
-          else
-            SliverList.builder(
-              itemCount: jobs.length,
-              itemBuilder: (context, index) {
-                final job = jobs[index];
-
-                return JobListTileWidget(
-                  job: job,
-                  tracked: state.tracked[job.id],
-                  now: now,
-                  onTap: () => onTapJob(job),
-                  onToggleSaved: () => onToggleSaved(job),
-                  onToggleDismissed: () => onToggleDismissed(
-                    job,
-                    wasDismissed: state.tracked[job.id]?.isDismissed ?? false,
-                  ),
-                  onToggleApplied: () => onToggleApplied(job),
-                );
-              },
-            ),
-          const SliverToBoxAdapter(child: SizedBox(height: 24)),
-        ],
       ),
     );
   }

@@ -1,5 +1,5 @@
-import '../entities/company_board_entity.dart';
-import '../enums/company_board_provider_enum.dart';
+import '../dto/entities/company_board_entity.dart';
+import '../dto/enums/company_board_provider_enum.dart';
 
 const defaultCompanyBoards = [
   CompanyBoardEntity(

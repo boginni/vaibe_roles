@@ -16,8 +16,9 @@ class RadarJob {
   final bool isActive;
 
   factory RadarJob.fromFields(Map<String, Object?> fields) {
-    DateTime date(String key) =>
-        fields[key] is DateTime ? fields[key]! as DateTime : DateTime.utc(1970);
+    DateTime date(String fieldName) => fields[fieldName] is DateTime
+        ? fields[fieldName]! as DateTime
+        : DateTime.utc(1970);
 
     return RadarJob(
       job: JobFields.fromFields(fields),

@@ -6,7 +6,7 @@ import 'package:app_l10n/app_l10n.dart';
 
 import 'controllers/app_controller.dart';
 import 'extensions/appearance_settings_extensions.dart';
-import 'material_theme.dart';
+import 'material_theme_factory.dart';
 
 class AppWidget extends StatefulWidget {
   const AppWidget({
@@ -21,7 +21,7 @@ class AppWidget extends StatefulWidget {
 }
 
 class _AppWidgetState extends State<AppWidget> {
-  final theme = const MaterialTheme();
+  final theme = const MaterialThemeFactory();
 
   late final AppLifecycleListener lifecycle;
 
@@ -62,7 +62,9 @@ class _AppWidgetState extends State<AppWidget> {
       stream: settings.changes,
       builder: (context, snapshot) {
         return MaterialApp.router(
-          onGenerateTitle: (context) => context.l10n.app_title,
+          onGenerateTitle: (context) {
+            return context.l10n.app_title;
+          },
           locale: settings.locale,
           theme: lightTheme,
           darkTheme: darkTheme,
@@ -70,11 +72,13 @@ class _AppWidgetState extends State<AppWidget> {
           supportedLocales: AppL10n.supportedLocales,
           localizationsDelegates: AppL10n.localizationsDelegates,
           routerConfig: widget.controller.appRoutes.routes,
-          builder: (context, child) => ThemeRegistry(
-            lightTheme: lightTheme,
-            darkTheme: darkTheme,
-            child: child ?? const Offstage(),
-          ),
+          builder: (context, child) {
+            return ThemeRegistry(
+              lightTheme: lightTheme,
+              darkTheme: darkTheme,
+              child: child ?? const Offstage(),
+            );
+          },
         );
       },
     );

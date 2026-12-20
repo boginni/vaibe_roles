@@ -1,6 +1,6 @@
 import '../entities/job_entity.dart';
 import '../enums/job_source_enum.dart';
-import '../utils/json_reader.dart';
+import '../../utils/json_reader.dart';
 
 class GithubVagasJobModel extends JobEntity {
   const GithubVagasJobModel({

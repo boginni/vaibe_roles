@@ -37,13 +37,13 @@ firebase/                  Firestore security rules (source of truth; deploy wit
 
 ### Job sources: rules
 
-- **One source = one datasource** in `packages/job_radar_core/lib/src/sources/`, implementing `JobSourceDatasource`. It does all I/O and parsing for that source and nothing else. Adding a source is: model in `lib/src/models/`, datasource, enum value in `JobSourceEnum`, an entry in `createDefaultJobSources` (the app picks it up), a test with a trimmed real payload in `test/fixtures/job_sources/`.
+- **One source = one datasource** in `packages/job_radar_core/lib/src/sources/`, implementing `JobSourceDatasource`. It does all I/O and parsing for that source and nothing else. Adding a source is: model in `lib/src/dto/models/` (the folder `avoid_constructor_logic` lets parse in a factory), datasource, enum value in `JobSourceEnum`, an entry in `createDefaultJobSources` (the app picks it up), a test with a trimmed real payload in `test/fixtures/job_sources/`.
 - **Only public APIs and feeds** (JSON APIs, RSS, public ATS boards such as Greenhouse/Lever/Ashby/Recruitee, HN Algolia, GitHub search). Never scrape HTML or log into sites whose terms forbid automated access (LinkedIn, Indeed, Glassdoor, Gupy…); those go in Strategies as search links.
 - **Attribution is mandatory** (Remotive, Remote OK, Jobicy and others make it a condition of API access): every job shows its source's name and opens the original job URL the source returned. Never rewrite or strip those URLs.
 - **One source failing never breaks the feed.** The repository collects successes and per-source failures; the UI shows which sources failed.
 - **Be polite:** no retries in tight loops. The app fetches on open and on pull-to-refresh. The collector ticks when the next check is due and at least hourly, but searches only every 12 h plus one random check per window, and **never starts two checks less than one hour apart** (regular, random or requested; `RunSchedule` enforces it): don't shorten these. Send a generic `User-Agent`, never the user's personal data.
 - **Filtering, ranking and de-duplication are business logic** and live in `JobSearchService` (core), never in datasources or widgets. The app's `JobsRepositoryImpl` only wraps it in `Result`. Datasources may pass the keyword to the source's own search, but return what the source gave them.
-- A source that returns only its newest jobs overrides `listsOnlyNewest`: its jobs then close by age (`CloudJobStore.newestOnlyLifetime`), not for falling off the list.
+- A source that returns only its newest jobs overrides `listsOnlyNewest`: its jobs then close by age (`CloudJobDatasource.newestOnlyLifetime`), not for falling off the list.
 - Endpoints change without notice. When a source breaks, fix its model/datasource with a fresh payload and update its test fixture; don't add fallbacks in other layers.
 
 ## Existing code is the standard, read with context
@@ -80,7 +80,7 @@ Verify every change with `flutter analyze` (covers the whole workspace) and the 
 ## Layer rules (non-negotiable)
 
 ```
-lib/src/domain/     entities, params, enums, repository contracts, Environment
+lib/src/domain/     entities, params, enums, repository contracts, EnvironmentSettings
 lib/src/external/   datasources, models (JSON/XML parsing), repository implementations, interceptors, SDK wrappers
 lib/src/ui/         app shell, routes, pages, controllers, stores, components
 ```
@@ -146,21 +146,21 @@ external/repositories/x_repository_impl.dart   try { return Result.success(await
 - `XPage` calls `controller.load()` in a post-frame callback when the state is initial, then switches exhaustively over the state (`ValueListenableBuilder`): one component per state, one state per component. A fields-only page just builds from the store's fields.
 - Widgets for one feature go in its `components/`; shared ones in `ui/app/components/`; generic design-system ones in `packages/app_design_system`.
 - Naming: `XComponent` is a page section owned by that page (`JobsFiltersComponent`); `XWidget` is a small reusable piece (`JobListTileWidget`).
-- Logos: use `JobLogoWidget` (source-provided logo, falling back to the site favicon through `FaviconImage` + `Environment.faviconProxy`). Never fetch logos in datasources. Third-party `Image.network` calls set `webHtmlElementStrategy: WebHtmlElementStrategy.fallback`: on web, Flutter fetches images with CORS, which logo hosts and the favicon proxy don't send, so the image falls back to an `<img>` element.
+- Logos: use `JobLogoWidget` (source-provided logo, falling back to the site favicon through `FaviconImage` + `EnvironmentSettings.faviconProxy`). Never fetch logos in datasources. Third-party `Image.network` calls set `webHtmlElementStrategy: WebHtmlElementStrategy.fallback`: on web, Flutter fetches images with CORS, which logo hosts and the favicon proxy don't send, so the image falls back to an `<img>` element.
 
 ### Routing
 Every screen must open from a URL or deep link alone.
 - Inputs are primitives in path/query params, parsed leniently, never objects via `extra`. Detail screens take an **id** and load in their controller.
-- Each feature has `XRouteConfig extends AppRouteConfig` (static `basePath`, `hasValidParams`, `getRouteFromParams`) and `XRoute extends AppRoute` (`toPath`, `toScreen`), registered in `app_routes.dart` or `shell_routes.dart`.
+- Each feature has `XRouteConfig extends AppRouteConfig` (static `basePath`, `hasValidParams`, `getRouteFromParams`) and `XRoute extends AppRoute` (`toPath`, `toScreen`), registered in `app_routes.dart` or `shell_route.dart`.
 - Navigate with typed routes (`context.goToRoute(XRoute(...))`, `context.pushRoute(...)`), never raw paths or the deprecated `pushAndPopUntilRoutePath` / `popUntilRoutePath`.
 
 ### Dependency injection
-- Register datasources and repositories in `AppDependencies._init`, grouped with `// --` separators. Never controllers or stores; routes build those.
+- Register datasources and repositories in `AppDependencies._registerAll`, each datasource next to the repositories that use it (no `// --` separators: `avoid_comments`). Never controllers or stores; routes build those.
 - **Only routes use the service locator** (plus `main.dart` bootstrap). Deeper dependencies are passed through constructors.
 - Locator-resolved dependencies are positional params; everything the caller builds (store, child controllers) is `required` named.
 
 ### Configuration
-- Compile-time only, via `Environment` (`String/bool.fromEnvironment`) fed by `--dart-define-from-file=.env`. New keys go in `example.env`. Optional API keys (e.g. a GitHub token) must be optional: the source works without them or is skipped.
+- Compile-time only, via `EnvironmentSettings` (`lib/src/domain/environment_settings.dart`, `String/bool.fromEnvironment` as constructor defaults) fed by `--dart-define-from-file=.env`. New keys go in `example.env`. Optional API keys (e.g. a GitHub token) must be optional: the source works without them or is skipped.
 
 ## Tests
 

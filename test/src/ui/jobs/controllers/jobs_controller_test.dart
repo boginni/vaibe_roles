@@ -4,7 +4,7 @@ import 'package:app_template/src/domain/repositories/job_tracking_repository.dar
 import 'package:app_template/src/domain/repositories/jobs_repository.dart';
 import 'package:app_template/src/domain/repositories/radar_repository.dart';
 import 'package:app_template/src/ui/jobs/controllers/jobs_controller.dart';
-import 'package:app_template/src/ui/jobs/controllers/jobs_filters.dart';
+import 'package:app_template/src/ui/jobs/controllers/jobs_filters_params.dart';
 import 'package:app_template/src/ui/jobs/controllers/jobs_store.dart';
 import 'package:app_template/src/ui/jobs/controllers/radar_status_controller.dart';
 import 'package:app_template/src/ui/jobs/controllers/radar_status_store.dart';
@@ -55,7 +55,7 @@ void main() {
       final store = JobsStore()
         ..searchController.text = 'senior'
         ..state = success()
-        ..filters = const JobsFilters(text: 'senior', remoteOnly: true);
+        ..filters = const JobsFiltersParams(text: 'senior', remoteOnly: true);
 
       build(store).clearFilters();
 
@@ -72,7 +72,7 @@ void main() {
       final store = JobsStore()
         ..searchController.text = 'senior'
         ..state = success()
-        ..filters = const JobsFilters(text: 'senior', remoteOnly: true);
+        ..filters = const JobsFiltersParams(text: 'senior', remoteOnly: true);
 
       build(store).clearSearch();
 

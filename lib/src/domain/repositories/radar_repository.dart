@@ -4,7 +4,7 @@ import 'package:job_radar_cloud/job_radar_cloud.dart';
 abstract interface class RadarRepository {
   Future<Result<RadarStatus>> getStatus();
 
-  Future<Result<RadarStatus>> setPaused({required bool paused});
+  Future<Result<RadarStatus>> setPaused({required bool isPaused});
 
   Future<Result<RadarStatus>> requestCheck();
 }

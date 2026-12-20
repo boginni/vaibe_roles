@@ -2,7 +2,7 @@ import 'package:custom_go_router/custom_go_router.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter/widgets.dart';
 
-import '../shell/shell_routes.dart';
+import '../shell/shell_route.dart';
 import 'routes/email_verification_route.dart';
 import 'routes/one_time_code_route.dart';
 import 'routes/password_recovery_route.dart';

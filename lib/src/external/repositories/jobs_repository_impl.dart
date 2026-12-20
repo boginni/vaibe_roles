@@ -16,34 +16,39 @@ class JobsRepositoryImpl implements JobsRepository {
     SearchJobsParamsEntity params,
   ) async {
     try {
-      final (radarJobs, state) = await (
-        cloud.getActiveJobs(),
-        cloud.getRadarState(),
-      ).wait;
+      final radarJobs = await cloud.getActiveJobs();
+      final state = await cloud.getRadarState();
+      final jobs = service.arrange(
+        radarJobs.map((radarJob) => radarJob.job).toList(),
+      );
+      final failedMessages = state.lastRun?.failedSources ?? const {};
+      final failedSources = <JobSourceEnum, Failure>{};
+      final jobCountBySource = <JobSourceEnum, int>{};
 
-      return Result.success(_fromRadar(radarJobs, state));
+      for (final source in JobSourceEnum.values) {
+        final failedMessage = failedMessages[source.name];
+
+        if (failedMessage != null) {
+          failedSources[source] = ReportedSourceFailure(
+            failedMessage,
+            StackTrace.current,
+          );
+        } else if (source.isSearchable) {
+          jobCountBySource[source] = jobs
+              .where((job) => job.source == source)
+              .length;
+        }
+      }
+
+      return Result.success(
+        JobSearchResultEntity(
+          jobs: jobs,
+          jobCountBySource: jobCountBySource,
+          failedSources: failedSources,
+        ),
+      );
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }
-  }
-
-  JobSearchResultEntity _fromRadar(List<RadarJob> radarJobs, RadarState state) {
-    final jobs = service.arrange(radarJobs.map((e) => e.job).toList());
-    final failed = state.lastRun?.failedSources ?? const {};
-    final failedSources = <JobSourceEnum, Failure>{
-      for (final source in JobSourceEnum.values)
-        if (failed[source.name] case final message?)
-          source: ReportedSourceFailure(message, StackTrace.current),
-    };
-
-    return JobSearchResultEntity(
-      jobs: jobs,
-      jobCountBySource: {
-        for (final source in JobSourceEnum.values)
-          if (source.isSearchable && !failedSources.containsKey(source))
-            source: jobs.where((job) => job.source == source).length,
-      },
-      failedSources: failedSources,
-    );
   }
 }

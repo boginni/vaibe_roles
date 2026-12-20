@@ -46,40 +46,43 @@ class TrackedJobsController {
       return const Result.success();
     }
 
-    final opened = await runtimeRepository.openUrl(tracked.job.url);
+    final openResult = await runtimeRepository.openUrl(tracked.job.url);
 
-    if (opened.isFailure) {
-      return opened;
+    if (openResult.isFailure) {
+      return openResult;
     }
 
-    return _apply(trackingRepository.markSeen(tracked.job));
+    return _applyTrackedJob(trackingRepository.markSeen(tracked.job));
   }
 
   Future<Result<void>> toggleSaved(TrackedJobEntity tracked) {
-    return _apply(
-      trackingRepository.setSaved(tracked.job, saved: !tracked.isSaved),
+    return _applyTrackedJob(
+      trackingRepository.setSaved(tracked.job, isSaved: !tracked.isSaved),
     );
   }
 
   Future<Result<void>> toggleApplied(TrackedJobEntity tracked) {
-    return _apply(
-      trackingRepository.setApplied(tracked.job, applied: !tracked.isApplied),
+    return _applyTrackedJob(
+      trackingRepository.setApplied(tracked.job, isApplied: !tracked.isApplied),
     );
   }
 
-  Future<Result<void>> _apply(Future<Result<TrackedJobEntity>> request) async {
+  Future<Result<void>> _applyTrackedJob(
+    Future<Result<TrackedJobEntity>> request,
+  ) async {
     final result = await request;
 
     if (result.isFailure) {
       return Result.failure(result.failure);
     }
 
-    final current = store.state;
+    final currentState = store.state;
 
-    if (current is TrackedJobsStoreSuccessState) {
+    if (currentState is TrackedJobsStoreSuccessState) {
       final updated = result.success;
+
       store.state = TrackedJobsStoreState.success(
-        {...current.tracked, updated.job.id: updated}
+        {...currentState.tracked, updated.job.id: updated}
           ..removeWhere((key, value) => value.isEmpty),
       );
     }

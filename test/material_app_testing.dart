@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:app_l10n/app_l10n.dart';
-import 'package:app_template/src/ui/app/material_theme.dart';
+import 'package:app_template/src/ui/app/material_theme_factory.dart';
 
 class MaterialAppTesting extends StatefulWidget {
   const MaterialAppTesting({
@@ -15,16 +15,16 @@ class MaterialAppTesting extends StatefulWidget {
 }
 
 class _MaterialAppTestingState extends State<MaterialAppTesting> {
-  final theme = const MaterialTheme();
+  final theme = const MaterialThemeFactory();
 
   ThemeData get lightTheme => theme.getTheme(
     ThemeData.light(useMaterial3: true),
-    usesCustomFont: false,
+    shouldUseCustomFont: false,
   );
 
   ThemeData get darkTheme => theme.getTheme(
     ThemeData.dark(useMaterial3: true),
-    usesCustomFont: false,
+    shouldUseCustomFont: false,
   );
 
   @override

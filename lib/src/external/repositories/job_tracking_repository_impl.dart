@@ -1,5 +1,4 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
-import 'package:job_radar_cloud/job_radar_cloud.dart';
 import 'package:job_radar_core/job_radar_core.dart';
 
 import '../../domain/dto/entities/tracked_job_entity.dart';
@@ -8,6 +7,7 @@ import '../../domain/dto/params/add_custom_job_params_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/job_tracking_repository.dart';
 import '../datasources/cloud_tracking_datasource.dart';
+import '../dto/models/tracked_job_model.dart';
 
 class JobTrackingRepositoryImpl implements JobTrackingRepository {
   final CloudTrackingDatasource cloud;
@@ -22,12 +22,18 @@ class JobTrackingRepositoryImpl implements JobTrackingRepository {
 
   @override
   Future<Result<Map<String, TrackedJobEntity>>> getTrackedJobs() async {
+    final userResult = await auth.requireUser();
+
+    if (userResult.isFailure) {
+      return Result.failure(userResult.failure);
+    }
+
     try {
-      final uid = await _uid();
+      final records = await cloud.getAll(userResult.success.uid);
 
       return Result.success({
-        for (final record in await cloud.getAll(uid))
-          record.job.id: _fromRecord(record),
+        for (final record in records)
+          record.job.id: TrackedJobModel.fromRecord(record),
       });
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
@@ -35,67 +41,146 @@ class JobTrackingRepositoryImpl implements JobTrackingRepository {
   }
 
   @override
-  Future<Result<TrackedJobEntity>> markSeen(JobEntity job) {
-    return _update(
-      job,
-      (current) => current.isSeen ? current : current.copyWith(seenAt: clock),
-    );
+  Future<Result<TrackedJobEntity>> markSeen(JobEntity job) async {
+    final userResult = await auth.requireUser();
+
+    if (userResult.isFailure) {
+      return Result.failure(userResult.failure);
+    }
+
+    try {
+      final uid = userResult.success.uid;
+      final record = await cloud.get(uid, job.id);
+      final tracked = record == null
+          ? TrackedJobEntity(job: job)
+          : TrackedJobModel.fromRecord(record);
+      final updated = TrackedJobModel.snapshot(
+        tracked.isSeen ? tracked : tracked.copyWith(seenAt: clock),
+      );
+
+      await cloud.save(uid, updated.toRecord());
+
+      return Result.success(updated);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
   }
 
   @override
   Future<Result<TrackedJobEntity>> setSaved(
     JobEntity job, {
-    required bool saved,
-  }) {
-    return _update(
-      job,
-      (current) => current.copyWith(
-        savedAt: () => saved ? (current.savedAt ?? clock()) : null,
-      ),
-    );
+    required bool isSaved,
+  }) async {
+    final userResult = await auth.requireUser();
+
+    if (userResult.isFailure) {
+      return Result.failure(userResult.failure);
+    }
+
+    try {
+      final uid = userResult.success.uid;
+      final record = await cloud.get(uid, job.id);
+      final tracked = record == null
+          ? TrackedJobEntity(job: job)
+          : TrackedJobModel.fromRecord(record);
+      final updated = TrackedJobModel.snapshot(
+        tracked.copyWith(
+          savedAt: () => isSaved ? (tracked.savedAt ?? clock()) : null,
+        ),
+      );
+
+      await cloud.save(uid, updated.toRecord());
+
+      return Result.success(updated);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
   }
 
   @override
   Future<Result<TrackedJobEntity>> setApplied(
     JobEntity job, {
-    required bool applied,
-  }) {
-    return _update(
-      job,
-      (current) => current.copyWith(
-        appliedAt: () => applied ? (current.appliedAt ?? clock()) : null,
-      ),
-    );
+    required bool isApplied,
+  }) async {
+    final userResult = await auth.requireUser();
+
+    if (userResult.isFailure) {
+      return Result.failure(userResult.failure);
+    }
+
+    try {
+      final uid = userResult.success.uid;
+      final record = await cloud.get(uid, job.id);
+      final tracked = record == null
+          ? TrackedJobEntity(job: job)
+          : TrackedJobModel.fromRecord(record);
+      final updated = TrackedJobModel.snapshot(
+        tracked.copyWith(
+          appliedAt: () => isApplied ? (tracked.appliedAt ?? clock()) : null,
+        ),
+      );
+
+      await cloud.save(uid, updated.toRecord());
+
+      return Result.success(updated);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
   }
 
   @override
   Future<Result<TrackedJobEntity>> setDismissed(
     JobEntity job, {
-    required bool dismissed,
-  }) {
-    return _update(
-      job,
-      (current) => current.copyWith(
-        dismissedAt: () => dismissed ? (current.dismissedAt ?? clock()) : null,
-      ),
-    );
+    required bool isDismissed,
+  }) async {
+    final userResult = await auth.requireUser();
+
+    if (userResult.isFailure) {
+      return Result.failure(userResult.failure);
+    }
+
+    try {
+      final uid = userResult.success.uid;
+      final record = await cloud.get(uid, job.id);
+      final tracked = record == null
+          ? TrackedJobEntity(job: job)
+          : TrackedJobModel.fromRecord(record);
+      final updated = TrackedJobModel.snapshot(
+        tracked.copyWith(
+          dismissedAt: () =>
+              isDismissed ? (tracked.dismissedAt ?? clock()) : null,
+        ),
+      );
+
+      await cloud.save(uid, updated.toRecord());
+
+      return Result.success(updated);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
   }
 
   @override
   Future<Result<TrackedJobEntity>> addCustomJob(
     AddCustomJobParamsEntity params,
   ) async {
+    final userResult = await auth.requireUser();
+
+    if (userResult.isFailure) {
+      return Result.failure(userResult.failure);
+    }
+
     final job = JobEntity(
       id: 'manual:${clock().microsecondsSinceEpoch}',
       source: JobSourceEnum.manual,
       title: params.title.trim(),
       company: params.company.trim(),
       location: params.location.trim(),
-      url: _normalizeUrl(params.url),
+      url: params.normalizedUrl,
       publishedAt: null,
       description: '',
     );
-    final tracked = TrackedJobEntity(
+    final tracked = TrackedJobModel(
       job: job,
       seenAt: params.date,
       savedAt: params.status == CustomJobStatusEnum.saved ? params.date : null,
@@ -105,95 +190,11 @@ class JobTrackingRepositoryImpl implements JobTrackingRepository {
     );
 
     try {
-      await _store(await _uid(), tracked);
+      await cloud.save(userResult.success.uid, tracked.toRecord());
 
       return Result.success(tracked);
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }
-  }
-
-  Future<Result<TrackedJobEntity>> _update(
-    JobEntity job,
-    TrackedJobEntity Function(TrackedJobEntity current) change,
-  ) async {
-    try {
-      final uid = await _uid();
-      final record = await cloud.get(uid, job.id);
-      final existing = record == null ? null : _fromRecord(record);
-
-      final updated = change(
-        existing ?? TrackedJobEntity(job: job),
-      ).copyWith(job: _snapshot(job));
-      await _store(uid, updated);
-
-      return Result.success(updated);
-    } catch (e, s) {
-      return Result.failureFromCatch(e, s);
-    }
-  }
-
-  Future<void> _store(String uid, TrackedJobEntity tracked) async {
-    if (tracked.isEmpty) {
-      await cloud.remove(uid, tracked.job.id);
-    } else {
-      await cloud.put(uid, _toRecord(tracked));
-    }
-  }
-
-  Future<String> _uid() async {
-    final result = await auth.requireUser();
-
-    if (result.isFailure) {
-      result.failure.throwError();
-    }
-
-    return result.success.uid;
-  }
-
-  TrackedJobEntity _fromRecord(TrackedJobRecord record) {
-    return TrackedJobEntity(
-      job: record.job,
-      seenAt: record.seenAt?.toLocal(),
-      savedAt: record.savedAt?.toLocal(),
-      appliedAt: record.appliedAt?.toLocal(),
-      dismissedAt: record.dismissedAt?.toLocal(),
-    );
-  }
-
-  TrackedJobRecord _toRecord(TrackedJobEntity tracked) {
-    return TrackedJobRecord(
-      job: tracked.job,
-      seenAt: tracked.seenAt,
-      savedAt: tracked.savedAt,
-      appliedAt: tracked.appliedAt,
-      dismissedAt: tracked.dismissedAt,
-    );
-  }
-
-  String _normalizeUrl(String url) {
-    final trimmed = url.trim();
-
-    if (trimmed.isEmpty || trimmed.startsWith(RegExp('https?://'))) {
-      return trimmed;
-    }
-
-    return 'https://$trimmed';
-  }
-
-  JobEntity _snapshot(JobEntity job) {
-    return JobEntity(
-      id: job.id,
-      source: job.source,
-      title: job.title,
-      company: job.company,
-      location: job.location,
-      url: job.url,
-      publishedAt: job.publishedAt,
-      description: '',
-      isRemote: job.isRemote,
-      salary: job.salary,
-      logoUrl: job.logoUrl,
-    );
   }
 }

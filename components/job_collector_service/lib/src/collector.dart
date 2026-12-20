@@ -3,11 +3,11 @@ import 'dart:math';
 import 'package:job_radar_cloud/job_radar_cloud.dart';
 import 'package:job_radar_core/job_radar_core.dart';
 
-import 'cloud_job_store.dart';
+import 'cloud_job_datasource.dart';
 
 class Collector {
   Collector({
-    required this.store,
+    required this.datasource,
     required this.service,
     this.params = const SearchJobsParamsEntity(),
     this.schedule = const RunSchedule(),
@@ -18,7 +18,7 @@ class Collector {
        _clock = clock ?? (() => DateTime.now().toUtc()),
        _log = log ?? ((_) {});
 
-  final CloudJobStore store;
+  final CloudJobDatasource datasource;
   final JobSearchService service;
   final SearchJobsParamsEntity params;
   final RunSchedule schedule;
@@ -27,16 +27,16 @@ class Collector {
   final void Function(String message) _log;
 
   Future<void> requestRun() async {
-    await store.requestRun(_clock());
+    await datasource.requestRun(_clock());
     _log('check requested');
   }
 
-  Future<void> setPaused({required bool paused}) async {
-    await store.setPaused(paused: paused);
-    _log(paused ? 'paused' : 'resumed');
+  Future<void> setPaused({required bool isPaused}) async {
+    await datasource.setPaused(isPaused: isPaused);
+    _log(isPaused ? 'paused' : 'resumed');
   }
 
-  Future<RadarState> loadState() => store.loadState();
+  Future<RadarState> loadState() => datasource.loadState();
 
   DateTime? nextCheckAt(RadarState state) {
     if (state.hasPendingRequest) {
@@ -47,31 +47,33 @@ class Collector {
       return null;
     }
 
-    final next = [
+    final nextChecks = [
       schedule.nextRegularRunAt(state),
       schedule.nextRandomRunAt(state),
     ].whereType<DateTime>().toList()..sort();
 
-    return next.isEmpty ? null : next.first;
+    return nextChecks.isEmpty ? null : nextChecks.first;
   }
 
   Future<RadarRun?> collectIfDue() async {
-    final state = await store.loadState();
+    final state = await datasource.loadState();
     final startedAt = _clock();
     final trigger = schedule.dueTrigger(state, startedAt);
 
     if (trigger == null) {
-      _log(_nothingDue(state));
+      _log(_describeNothingDue(state));
+
       return null;
     }
 
-    await store.saveSchedule(
+    await datasource.saveSchedule(
       schedule.afterRun(state, trigger, startedAt, _random),
     );
     _log('run started (${trigger.name})');
 
-    final run = await _search(trigger, startedAt);
-    await store.saveLastRun(run);
+    final run = await _searchJobs(trigger, startedAt);
+
+    await datasource.saveLastRun(run);
 
     _log(
       'run finished (${trigger.name}): ${run.foundJobs} found, '
@@ -83,20 +85,23 @@ class Collector {
     return run;
   }
 
-  Future<RadarRun> _search(RunTriggerEnum trigger, DateTime startedAt) async {
+  Future<RadarRun> _searchJobs(
+    RunTriggerEnum trigger,
+    DateTime startedAt,
+  ) async {
     try {
       final result = await service.search(params);
       final answered = service.datasources
-          .map((e) => e.source)
+          .map((sourceDatasource) => sourceDatasource.source)
           .toSet()
           .difference(result.failedSources.keys.toSet());
-      final newJobs = await store.saveResult(
+      final newJobs = await datasource.saveResult(
         result.jobs,
         answeredSources: answered,
-        newestOnlySources: {
-          for (final datasource in service.datasources)
-            if (datasource.listsOnlyNewest) datasource.source,
-        },
+        newestOnlySources: service.datasources
+            .where((sourceDatasource) => sourceDatasource.listsOnlyNewest)
+            .map((sourceDatasource) => sourceDatasource.source)
+            .toSet(),
         now: _clock(),
       );
 
@@ -107,8 +112,10 @@ class Collector {
         foundJobs: result.jobs.length,
         newJobs: newJobs,
         failedSources: {
-          for (final entry in result.failedSources.entries)
-            entry.key.name: _short(entry.value.toString()),
+          for (final sourceFailure in result.failedSources.entries)
+            sourceFailure.key.name: _shortenText(
+              sourceFailure.value.toString(),
+            ),
         },
       );
     } catch (e) {
@@ -116,12 +123,12 @@ class Collector {
         trigger: trigger,
         startedAt: startedAt,
         finishedAt: _clock(),
-        error: _short(e.toString()),
+        error: _shortenText(e.toString()),
       );
     }
   }
 
-  String _nothingDue(RadarState state) {
+  String _describeNothingDue(RadarState state) {
     if (state.hasPendingRequest) {
       return 'check requested: runs on the first tick after '
           '${schedule.nextAllowedRunAt(state)?.toIso8601String()}';
@@ -131,13 +138,13 @@ class Collector {
       return 'paused: nothing to do';
     }
 
-    final next = nextCheckAt(state);
+    final nextCheck = nextCheckAt(state);
 
-    return next == null
+    return nextCheck == null
         ? 'nothing due'
-        : 'nothing due: next check at ${next.toIso8601String()}';
+        : 'nothing due: next check at ${nextCheck.toIso8601String()}';
   }
 
-  String _short(String text) =>
+  String _shortenText(String text) =>
       text.length > 300 ? '${text.substring(0, 300)}…' : text;
 }
