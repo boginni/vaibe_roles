@@ -59,7 +59,7 @@ components/job_collector_service/   collector: scheduled search → Firestore
 components/application_filler_extension/   browser extension that fills application forms
 firebase/                   Firestore security rules
 packages/                   app_l10n, app_design_system, app_assets, custom_go_router
-../feature_lib/             sign-in (feature_auth, firebase_auth_adapter) and settings (feature_settings*)
+../feature_lib/             sign-in (feature_auth, feature_auth_firebase) and settings (feature_settings*)
 ../feature_support_lib/     error_handler_with_result
 ```
 

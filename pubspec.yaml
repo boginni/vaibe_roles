@@ -35,8 +35,8 @@ dependencies:
   feature_auth:
     path: ../feature_lib/packages/feature_auth
 
-  firebase_auth_adapter:
-    path: ../feature_lib/packages/firebase_auth_adapter
+  feature_auth_firebase:
+    path: ../feature_lib/packages/feature_auth_firebase
 
   feature_settings:
     path: ../feature_lib/packages/feature_settings

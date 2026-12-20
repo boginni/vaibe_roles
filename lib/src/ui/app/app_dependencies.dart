@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_settings/feature_settings.dart';
-import 'package:firebase_auth_adapter/firebase_auth_adapter.dart';
+import 'package:feature_auth_firebase/feature_auth_firebase.dart';
 import 'package:get_it/get_it.dart';
 import 'package:job_radar_cloud/job_radar_cloud.dart';
 import 'package:job_radar_core/job_radar_core.dart';

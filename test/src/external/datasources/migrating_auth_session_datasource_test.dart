@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:app_template/src/external/datasources/migrating_auth_session_datasource.dart';
 import 'package:dio/dio.dart';
 import 'package:feature_auth/feature_auth.dart';
-import 'package:firebase_auth_adapter/firebase_auth_adapter.dart';
+import 'package:feature_auth_firebase/feature_auth_firebase.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';

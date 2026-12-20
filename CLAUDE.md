@@ -32,7 +32,7 @@ firebase/                  Firestore security rules (source of truth; deploy wit
 ```
 - Job search logic has **one home**: `job_radar_core`. The app only composes it (`createDefaultJobSources`, `JobSearchService`); never copy source code into the app.
 - `job_radar_core` must stay pure Dart: no Flutter, no `dart:io` (it runs in the app on every platform and in the service).
-- Firebase is reached only through `job_radar_cloud` (REST: FlutterFire has no Linux support and Dart has no Admin SDK). Don't add FlutterFire plugins. Sign-in is `firebase_auth_adapter` (also REST). Document shapes live there (`RadarJob`, `TrackedJobRecord`, `CandidateProfile`, `RadarState`, `CloudPaths`); app and collector never write Firestore fields by hand.
+- Firebase is reached only through `job_radar_cloud` (REST: FlutterFire has no Linux support and Dart has no Admin SDK). Don't add FlutterFire plugins. Sign-in is `feature_auth_firebase` (also REST). Document shapes live there (`RadarJob`, `TrackedJobRecord`, `CandidateProfile`, `RadarState`, `CloudPaths`); app and collector never write Firestore fields by hand.
 - Any change to what clients may read or write goes in `firebase/firestore.rules` **and** its emulator test (`packages/job_radar_cloud/test/emulator_test.dart`). The collector's service-account key and the owner's identity never go into the repo: secrets live in GitHub Actions secrets and the local `.env`.
 
 ### Job sources: rules
@@ -107,7 +107,7 @@ Each package is built to be **exported to another project as is**.
 | `job_radar_core` | Job sources, models, HTML/date utils, Dio setup, `JobSearchService` | `error_handler_with_result` |
 | `job_radar_cloud` | Firestore REST client, `CloudPaths`, `RadarJob`, `TrackedJobRecord`, `CandidateProfile`, `RadarState`, `RunSchedule`, cloud failures | `job_radar_core`, `error_handler_with_result` |
 
-- Shared with other projects, by path from sibling repositories: `../feature_support_lib` (`error_handler_with_result`: `Result<T>`, `Failure`) and `../feature_lib` (`feature_auth`, `firebase_auth_adapter`, `feature_settings`, `feature_settings_components`). Don't copy them here or change them from this repository; this app only wires them (`ui/auth/`, `ui/settings/`, `AppDependencies`).
+- Shared with other projects, by path from sibling repositories: `../feature_support_lib` (`error_handler_with_result`: `Result<T>`, `Failure`) and `../feature_lib` (`feature_auth`, `feature_auth_firebase`, `feature_settings`, `feature_settings_components`). Don't copy them here or change them from this repository; this app only wires them (`ui/auth/`, `ui/settings/`, `AppDependencies`).
 - A package never imports the app (`package:app_template/...`) or another package's `lib/src`. Keep the graph shallow and acyclic and justify new edges.
 - Each package is complete: own `pubspec.yaml`, `README.md`, barrel file `lib/<package>.dart`, and code generation run from inside it.
 - Job search logic lives in `job_radar_core`; app-only logic (strategies, UI filters) stays in `lib/`.
