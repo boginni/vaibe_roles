@@ -94,3 +94,7 @@ secrects/
 # FlutterFire config: unused (the app reaches Firebase over REST)
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
+
+# Secrets: kept in secrets/ and in the app's encrypted store, never in git
+secrets/
+/android/app/google-services.json
