@@ -90,7 +90,7 @@ This project didn't use the plugin before. I added the plugin block to
    and `named_variable_visitor.dart` computes `isOfSetter`. But
    `NameWhatItIs.checkParameter` never reads it.
    - Fix in the lint: return early when `isOfSetter` is true for a non-bool.
-   - I didn't change `feature_support_lib` from here.
+   - I didn't change `support_lib` from here.
 2. **Rules that clash with each other: `TrackedJobRecord`**.
    - `records_in_records_folder` wants it in `records/`.
    - `avoid_constructor_logic` only lets a factory parse in `dto/models` or

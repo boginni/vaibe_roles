@@ -60,10 +60,10 @@ components/application_filler_extension/   browser extension that fills applicat
 firebase/                   Firestore security rules
 packages/                   app_l10n, app_design_system, app_assets, custom_go_router
 ../feature_lib/             sign-in (feature_auth, feature_auth_firebase) and settings (feature_settings*)
-../feature_support_lib/     error_handler_with_result
+../support_lib/     error_handler_with_result
 ```
 
-`feature_lib` and `feature_support_lib` are separate repositories: clone them next
+`feature_lib` and `support_lib` are separate repositories: clone them next
 to this one, or `flutter pub get` fails.
 
 Rules for contributors (human or AI) are in `CLAUDE.md`.

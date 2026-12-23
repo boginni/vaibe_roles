@@ -27,7 +27,7 @@ dependencies:
     path: packages/app_l10n
 
   error_handler_with_result:
-    path: ../feature_support_lib/packages/error_handler_with_result
+    path: ../support_lib/packages/error_handler_with_result
 
   app_design_system:
     path: packages/app_design_system

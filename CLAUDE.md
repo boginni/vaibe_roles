@@ -107,7 +107,7 @@ Each package is built to be **exported to another project as is**.
 | `job_radar_core` | Job sources, models, HTML/date utils, Dio setup, `JobSearchService` | `error_handler_with_result` |
 | `job_radar_cloud` | Firestore REST client, `CloudPaths`, `RadarJob`, `TrackedJobRecord`, `CandidateProfile`, `RadarState`, `RunSchedule`, cloud failures | `job_radar_core`, `error_handler_with_result` |
 
-- Shared with other projects, by path from sibling repositories: `../feature_support_lib` (`error_handler_with_result`: `Result<T>`, `Failure`) and `../feature_lib` (`feature_auth`, `feature_auth_firebase`, `feature_settings`, `feature_settings_components`). Don't copy them here or change them from this repository; this app only wires them (`ui/auth/`, `ui/settings/`, `AppDependencies`).
+- Shared with other projects, by path from sibling repositories: `../support_lib` (`error_handler_with_result`: `Result<T>`, `Failure`) and `../feature_lib` (`feature_auth`, `feature_auth_firebase`, `feature_settings`, `feature_settings_components`). Don't copy them here or change them from this repository; this app only wires them (`ui/auth/`, `ui/settings/`, `AppDependencies`).
 - A package never imports the app (`package:app_template/...`) or another package's `lib/src`. Keep the graph shallow and acyclic and justify new edges.
 - Each package is complete: own `pubspec.yaml`, `README.md`, barrel file `lib/<package>.dart`, and code generation run from inside it.
 - Job search logic lives in `job_radar_core`; app-only logic (strategies, UI filters) stays in `lib/`.

@@ -11,7 +11,7 @@ environment:
 dependencies:
   dio: ^5.4.1
   error_handler_with_result:
-    path: ../../../feature_support_lib/packages/error_handler_with_result
+    path: ../../../support_lib/packages/error_handler_with_result
   job_radar_core:
     path: ../job_radar_core
 

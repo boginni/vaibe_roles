@@ -188,7 +188,7 @@ packages:
   error_handler_with_result:
     dependency: "direct main"
     description:
-      path: "../feature_support_lib/packages/error_handler_with_result"
+      path: "../support_lib/packages/error_handler_with_result"
       relative: true
     source: path
     version: "1.0.0"
@@ -231,7 +231,7 @@ packages:
   feature_url_opener:
     dependency: transitive
     description:
-      path: "../feature_support_lib/packages/feature_url_opener"
+      path: "../support_lib/packages/feature_url_opener"
       relative: true
     source: path
     version: "0.1.0"
